@@ -15,7 +15,7 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "RightSeek Travel Price Research",
+        "displayName": "RightSeek Travel Prices",
         "shortDescription": "Research travel prices",
         "longDescription": "Research flight fares, total hotel stay prices, and cruise cabin prices from connected travel sources. Share your trip dates, traveler count, and purchase country for approximate price ranges in the quoted currency. Results depend on available rates and coverage.",
         "developerName": "RightSeek",
