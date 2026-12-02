@@ -1,0 +1,186 @@
+{
+  "author": "infocubatv",
+  "authorUrl": "https://github.com/infocubatv",
+  "cloudEndpoint": "https://rightseek.site/api/travel-mcp",
+  "description": "Research flight, hotel, and cruise prices for your dates and country of purchase with RightSeek.",
+  "homepage": "https://rightseek.site/",
+  "identifier": "infocubatv-rightseek-travel-mcp",
+  "name": "RightSeek Travel",
+  "prompts": [],
+  "resources": [],
+  "tools": [
+    {
+      "name": "rightseek_check_coverage",
+      "description": "Check whether RightSeek has a connected source for a purchase country and travel category. Inventory and exact fares require a separate search.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "travel",
+              "hotels",
+              "cruises"
+            ]
+          },
+          "market": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "description": "ISO two-letter country of purchase, independent of travel destination."
+          },
+          "guests": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+          },
+          "language": {
+            "type": "string",
+            "description": "Preferred BCP 47 language tag.",
+            "maxLength": 35
+          }
+        },
+        "required": [
+          "category",
+          "market"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "rightseek_search_travel",
+      "description": "Search connected sources for matching flights, stays, or cruises and return anonymized price bands, optional access fees, and links to individual RightSeek previews. Requires purchase country and category-specific dates and places. Saves a search record.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "travel",
+              "hotels",
+              "cruises"
+            ]
+          },
+          "market": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "description": "ISO two-letter country of purchase. Ask if unknown; do not infer it from the destination or language."
+          },
+          "locale": {
+            "type": "string",
+            "description": "Preferred BCP 47 language tag.",
+            "maxLength": 35
+          },
+          "origin": {
+            "type": "string",
+            "description": "Departure city or airport for flights.",
+            "maxLength": 100
+          },
+          "destination": {
+            "type": "string",
+            "description": "Arrival city or airport, hotel city and country, or cruise destination.",
+            "maxLength": 100
+          },
+          "departure": {
+            "type": "string",
+            "description": "Flight or cruise departure date as YYYY-MM-DD."
+          },
+          "departureEnd": {
+            "type": "string",
+            "description": "Optional last cruise departure date as YYYY-MM-DD."
+          },
+          "returnDate": {
+            "type": "string",
+            "description": "Flight return date as YYYY-MM-DD if requested."
+          },
+          "passengers": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9,
+            "description": "Flight passenger count."
+          },
+          "cabin": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "premium_economy",
+              "business",
+              "first"
+            ]
+          },
+          "directOnly": {
+            "type": "boolean"
+          },
+          "checkin": {
+            "type": "string",
+            "description": "Hotel arrival date as YYYY-MM-DD."
+          },
+          "checkout": {
+            "type": "string",
+            "description": "Hotel departure date as YYYY-MM-DD."
+          },
+          "guests": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9,
+            "description": "Hotel guests or cruise cabin occupancy."
+          },
+          "minRating": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "freeCancellation": {
+            "type": "boolean"
+          },
+          "departurePort": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "minNights": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180
+          },
+          "maxNights": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180
+          },
+          "budget": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Maximum total in the quote currency, when the user requests a ceiling."
+          },
+          "requiredFeatures": {
+            "type": "array",
+            "maxItems": 15,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "Explicit, non-sensitive requirements relevant to the trip."
+          }
+        },
+        "required": [
+          "category",
+          "market"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    }
+  ],
+  "version": "1.1.0"
+}
