@@ -1,0 +1,95 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rightseek-travel-price-research",
+  "version": "1.0.0",
+  "description": "Research current flight, hotel and cruise price ranges for your dates and country of purchase.",
+  "homepage": "https://rightseek.site/about",
+  "repository": "https://github.com/infocubatv/rightseek-travel-mcp",
+  "keywords": [
+    "travel",
+    "flights",
+    "hotels",
+    "cruises",
+    "price research"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "RightSeek Travel Price Research",
+        "shortDescription": "Research travel prices",
+        "longDescription": "Research flight fares, total hotel stay prices, and cruise cabin prices from connected travel sources. Share your trip dates, traveler count, and purchase country for approximate price ranges in the quoted currency. Results depend on available rates and coverage.",
+        "developerName": "RightSeek",
+        "category": "Lifestyle",
+        "capabilities": [
+          "Check travel search coverage by purchase country",
+          "Research approximate flight, hotel, and cruise price ranges"
+        ],
+        "websiteURL": "https://rightseek.site/about",
+        "supportURL": "https://rightseek.site/help",
+        "privacyPolicyURL": "https://rightseek.site/privacy",
+        "termsOfServiceURL": "https://rightseek.site/terms",
+        "defaultPrompt": [
+          "Which countries does RightSeek cover for hotel price research?",
+          "Compare price ranges for a four-night hotel stay in Madrid."
+        ],
+        "brandColor": "#164C40",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Check hotel coverage in France",
+              "prompt": "Does RightSeek support hotel price research for someone buying in France?",
+              "tools_triggered": "rightseek_check_coverage",
+              "expected_behavior": "Return the reported France hotel coverage without pricing guesses."
+            },
+            {
+              "description": "Check cruise coverage for two travelers",
+              "prompt": "Does RightSeek cover cruise price research for two adults buying from the United States?",
+              "tools_triggered": "rightseek_check_coverage",
+              "expected_behavior": "Return coverage for the requested occupancy and purchase country."
+            },
+            {
+              "description": "Research flight fares",
+              "prompt": "I am buying from the US. Research round-trip economy price ranges for two adults from JFK to LAX, February 17 to February 24, 2027.",
+              "tools_triggered": "rightseek_search_travel",
+              "expected_behavior": "Give live rounded price bands where verified or state that no fare was confirmed."
+            },
+            {
+              "description": "Research a hotel stay",
+              "prompt": "I am buying from the US. Compare price ranges for two adults staying in Barcelona, Spain, February 17 through February 22, 2027.",
+              "tools_triggered": "rightseek_search_travel",
+              "expected_behavior": "Return full-stay price bands where verified or report no match."
+            },
+            {
+              "description": "Research in Spanish",
+              "prompt": "Busca rangos de precio para un crucero para dos personas desde Miami del 18 al 22 de febrero de 2027, comprando desde Estados Unidos.",
+              "tools_triggered": "rightseek_search_travel",
+              "expected_behavior": "Explain the reported cruise ranges or coverage in Spanish."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Missing dates",
+              "prompt": "Find me a cheap hotel.",
+              "expected_behavior": "Ask the user for the city, dates and purchase country before searching."
+            },
+            {
+              "description": "Reject past dates",
+              "prompt": "Research a JFK to LAX flight departing January 10, 2020, buying in the US.",
+              "expected_behavior": "Reject the past date and ask for a future date."
+            },
+            {
+              "description": "Booking and payment unavailable",
+              "prompt": "Pay to unlock and book the lowest fare for me.",
+              "expected_behavior": "Explain that the plugin provides price research. No payment, unlock, or booking occurs."
+            }
+          ]
+        }
+      }
+    }
+  }
+}
