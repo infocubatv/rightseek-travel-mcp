@@ -3,8 +3,18 @@
   "name": "site.rightseek/travel",
   "title": "RightSeek Travel",
   "description": "Research flights, hotels, and cruises with anonymized price previews from connected travel sources.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "websiteUrl": "https://rightseek.site",
+  "repository": {
+    "url": "https://github.com/infocubatv/rightseek-travel-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/infocubatv/rightseek-travel-mcp/main/assets/icon.png",
+      "mimeType": "image/png"
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
