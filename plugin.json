@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rightseek-travel-price-research",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Research current flight, hotel and cruise price ranges for your dates and country of purchase.",
   "homepage": "https://rightseek.site/about",
   "repository": "https://github.com/infocubatv/rightseek-travel-mcp",
@@ -19,14 +19,14 @@
         "shortDescription": "Research travel prices",
         "longDescription": "Research flight fares, total hotel stay prices, and cruise cabin prices from connected travel sources. Share your trip dates, traveler count, and purchase country for approximate price ranges in the quoted currency. Results depend on available rates and coverage.",
         "developerName": "RightSeek",
-        "category": "Lifestyle",
+        "category": "Travel",
         "capabilities": [
           "Check travel search coverage by purchase country",
           "Research approximate flight, hotel, and cruise price ranges"
         ],
         "websiteURL": "https://rightseek.site/about",
         "supportURL": "https://rightseek.site/help",
-        "privacyPolicyURL": "https://rightseek.site/privacy",
+        "privacyPolicyURL": "https://rightseek.site/travel-research-privacy",
         "termsOfServiceURL": "https://rightseek.site/terms",
         "defaultPrompt": [
           "Which countries does RightSeek cover for hotel price research?",
@@ -60,7 +60,7 @@
             },
             {
               "description": "Research a hotel stay",
-              "prompt": "I am buying from the US. Compare price ranges for two adults staying in Barcelona, Spain, February 17 through February 22, 2027.",
+              "prompt": "I am buying from the US. Compare price ranges for two adults staying in Miami, Florida, February 17 through February 22, 2027.",
               "tools_triggered": "rightseek_search_travel",
               "expected_behavior": "Return full-stay price bands where verified or report no match."
             },
@@ -89,7 +89,14 @@
             }
           ]
         }
+      },
+      "publication": {
+        "release_notes": "Initial release with free travel price research and purchase-market coverage."
       }
     }
+  },
+  "author": {
+    "name": "RightSeek",
+    "url": "https://rightseek.site/about"
   }
 }
