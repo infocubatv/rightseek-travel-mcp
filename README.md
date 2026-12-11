@@ -23,3 +23,7 @@ The public connector can return a temporary link to an individual RightSeek prev
 The [free price research connector](https://rightseek.site/api/travel-insights-mcp) returns price ranges and coverage without transactional links. The [coverage connector](https://rightseek.site/api/travel-coverage-mcp) offers only the country and category coverage check.
 
 [RightSeek](https://rightseek.site/) · [Privacy](https://rightseek.site/privacy) · [Support](https://rightseek.site/help)
+
+## Traveler worksheet
+
+- [Cruise quote comparison worksheet](community/cruise-quote-comparison-worksheet.md): a copyable table for comparing two offers on the same sailing.
