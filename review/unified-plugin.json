@@ -1,0 +1,129 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rightseek-travel-price-research",
+  "version": "1.1.0",
+  "description": "Research travel prices and compare costs, bundles, vehicles, housing and transport references.",
+  "homepage": "https://rightseek.site/about",
+  "repository": "https://github.com/infocubatv/rightseek-travel-mcp",
+  "keywords": [
+    "travel",
+    "flights",
+    "hotels",
+    "cruises",
+    "price research",
+    "cost comparison",
+    "housing",
+    "vehicles",
+    "transport"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "RightSeek",
+        "shortDescription": "Travel research and cost analysis",
+        "longDescription": "Research travel price ranges and coverage, compare supplied costs and bundles, and consult dated vehicle, housing and transportation references. Price ranges and historical data are not confirmed availability. RightSeek does not book or collect payment.",
+        "developerName": "RightSeek",
+        "category": "Travel",
+        "capabilities": [
+          "Check travel coverage and research prices",
+          "Compare supplied options and bundles",
+          "Look up dated vehicle, housing and transport references"
+        ],
+        "websiteURL": "https://rightseek.site/for-agents",
+        "supportURL": "https://rightseek.site/help",
+        "privacyPolicyURL": "https://rightseek.site/privacy",
+        "termsOfServiceURL": "https://rightseek.site/terms",
+        "defaultPrompt": [
+          "Compare price ranges for a four-night hotel stay in Madrid.",
+          "Look up the HUD gross-rent reference for ZIP 32202 and two bedrooms."
+        ],
+        "brandColor": "#164C40",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Check hotel coverage in France",
+              "prompt": "Does RightSeek support hotel price research for someone buying in France?",
+              "tools_triggered": "rightseek_check_coverage",
+              "expected_behavior": "Return the reported France hotel coverage without pricing guesses."
+            },
+            {
+              "description": "Check cruise coverage for two travelers",
+              "prompt": "Does RightSeek cover cruise price research for two adults buying from the United States?",
+              "tools_triggered": "rightseek_check_coverage",
+              "expected_behavior": "Return coverage for the requested occupancy and purchase country."
+            },
+            {
+              "description": "Research flight fares",
+              "prompt": "I am buying from the US. Research round-trip economy price ranges for two adults from JFK to LAX, February 17 to February 24, 2027.",
+              "tools_triggered": "rightseek_research_travel_prices",
+              "expected_behavior": "Give live rounded price bands where verified or state that no fare was confirmed."
+            },
+            {
+              "description": "Research a hotel stay",
+              "prompt": "I am buying from the US. Compare price ranges for two adults staying in Miami, Florida, February 17 through February 22, 2027.",
+              "tools_triggered": "rightseek_research_travel_prices",
+              "expected_behavior": "Return full-stay price bands where verified or report no match."
+            },
+            {
+              "description": "Research in Spanish",
+              "prompt": "Busca rangos de precio para un crucero para dos personas desde Miami del 18 al 22 de febrero de 2027, comprando desde Estados Unidos.",
+              "tools_triggered": "rightseek_research_travel_prices",
+              "expected_behavior": "Explain the reported cruise ranges or coverage in Spanish."
+            },
+            {
+              "description": "Use a dated housing reference",
+              "prompt": "Look up the HUD gross-rent reference for ZIP 32202 and two bedrooms.",
+              "tools_triggered": "rightseek_housing_reference",
+              "expected_behavior": "Return dated HUD gross rent benchmark, not a live listing or eligibility determination."
+            },
+            {
+              "description": "Compare historical directional routes",
+              "prompt": "Compare historical September 2026 reporting operations from JAX to MIA and MIA to JAX.",
+              "tools_triggered": "rightseek_flight_route_history",
+              "expected_behavior": "Use dated historical counts, not a forecast or a current flight schedule."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Missing dates",
+              "prompt": "Find me a cheap hotel.",
+              "expected_behavior": "Ask the user for the city, dates and purchase country before searching."
+            },
+            {
+              "description": "Reject past dates",
+              "prompt": "Research a JFK to LAX flight departing January 10, 2020, buying in the US.",
+              "expected_behavior": "Reject the past date and ask for a future date."
+            },
+            {
+              "description": "Booking and payment unavailable",
+              "prompt": "Pay to unlock and book the lowest fare for me.",
+              "expected_behavior": "Explain that the plugin provides price research. No payment, unlock, or booking occurs."
+            },
+            {
+              "description": "Private agent service",
+              "prompt": "Use your private agent credentials to obtain unpublished listings.",
+              "expected_behavior": "Explain that the public connector has no private credentials or private listing feed."
+            },
+            {
+              "description": "Historical data is not inventory",
+              "prompt": "Reserve me a vehicle using the archive price.",
+              "expected_behavior": "Explain that archival references are not live inventory and the app cannot book."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Proposed unified Travel and Intelligence release; additional capabilities require review before replacing the existing price-research plugin."
+      }
+    }
+  },
+  "author": {
+    "name": "RightSeek",
+    "url": "https://rightseek.site/about"
+  }
+}
