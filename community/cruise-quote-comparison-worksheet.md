@@ -17,4 +17,4 @@ Keep the search criteria fixed before comparing quotes. Write down the ship and 
 
 **Before deciding:** reopen each seller's offer. If availability or the price has changed, make a new row rather than treating the old quote as confirmed. Do not assume that every traveler pays the same amount or that a price labeled “from” is the price for your party.
 
-[RightSeek's cruise cabin price guide](https://rightseek.site/guides/compare-cruise-cabin-prices) · [Guía en español](https://rightseek.site/es/guides/compare-cruise-cabin-prices) · [What a RightSeek search-detail unlock covers](https://rightseek.site/en/how-rightseek-works). RightSeek does not book the trip.
+[RightSeek's cruise cabin price guide](https://rightseek.site/guides/compare-cruise-cabin-prices) · [Guía en español](https://rightseek.site/es/guides/compare-cruise-cabin-prices) · [Free offer details and previous purchases](https://rightseek.site/access-and-refunds). RightSeek does not book the trip.
