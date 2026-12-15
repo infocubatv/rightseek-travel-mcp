@@ -19,3 +19,11 @@ The second command checks only initialize and tools/list; it does not change Sit
 
 Official registry authentication: https://modelcontextprotocol.io/registry/authentication
 Registry remote-only quickstart: https://modelcontextprotocol.io/registry/quickstart
+
+## Review package and QA evidence (2026-12-15)
+
+The review candidate `review/rightseek-unified-1.1.0.zip` contains only root plugin.json, root mcp.json and the existing assets/icon.png, copied byte-for-byte from the candidate sources. It is for updating the existing plugin, not registering another one. Its changed MCP path and metadata require the applicable OpenAI update/review flow; if the portal does not permit the path change, use the documented support process rather than replacing the published plugin. The active root manifests are unchanged.
+
+Five Node regression tests passed (5/5) against eight GitHub blobs whose hashes matched the candidate commit `28f3a2173a6648559e615001f3de9544e2a9e5ac`. The external live check returned RELEASE NOT PRESENT (1.2.0), so no external 1.3.0 update was submitted. The existing registry identity and LobeHub listing remain intact. No credentials or payments were used.
+
+Existing listings: https://lobehub.com/mcp/infocubatv-rightseek-travel-mcp and https://glama.ai/mcp/connectors/site.rightseek/travel. Glama imports official MCP Registry listings automatically (hourly according to its FAQ); do not submit a duplicate. See https://glama.ai/mcp/faq and https://developers.openai.com/plugins/deploy/submission for the current update procedures.
