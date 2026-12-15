@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "site.rightseek/travel",
   "title": "RightSeek Travel",
-  "description": "Research flights, hotels, and cruises with anonymized price previews from connected travel sources.",
-  "version": "1.1.1",
+  "description": "Free flight, hotel and cruise price research, with links to matching travel previews.",
+  "version": "1.2.0",
   "websiteUrl": "https://rightseek.site",
   "repository": {
     "url": "https://github.com/infocubatv/rightseek-travel-mcp",
