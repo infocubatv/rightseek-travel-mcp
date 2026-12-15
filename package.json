@@ -1,6 +1,6 @@
 {
   "name": "rightseek-travel-mcp",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
-  "description": "Research flight, hotel, and cruise prices for your dates and country of purchase with RightSeek."
+  "description": "Travel price research, coverage, cost comparison and dated housing, vehicle and transport references."
 }

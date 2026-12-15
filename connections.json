@@ -3,10 +3,6 @@
     "rightseek_travel": {
       "type": "http",
       "url": "https://rightseek.site/api/travel-mcp"
-    },
-    "rightseek_intelligence": {
-      "type": "http",
-      "url": "https://rightseek.site/api/intelligence-mcp"
     }
   }
 }

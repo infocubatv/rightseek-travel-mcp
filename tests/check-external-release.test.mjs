@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validateCatalog} from '../scripts/check-external-release.mjs';
+const read=n=>JSON.parse(readFileSync(new URL('../'+n,import.meta.url),'utf8'));
+const manifest=read('server.json'),lobe=read('lhm.plugin.json'),init={serverInfo:{version:'1.3.0',name:'RightSeek Travel'}};
+test('preserve identities and 18 distinct tools',()=>assert.equal(validateCatalog(manifest,lobe,[...lobe.tools].reverse(),init).tools,18));
+test('reject old version',()=>assert.throws(()=>validateCatalog(manifest,lobe,lobe.tools,{serverInfo:{...init.serverInfo,version:'1.2.0'}}),/Release not present/));
+test('reject changed input schema',()=>{const tools=structuredClone(lobe.tools);tools[0].inputSchema.required=[];assert.throws(()=>validateCatalog(manifest,lobe,tools,init),/schemas differ/);});
+test('reject duplicate and private tools',()=>{for(const replacement of [lobe.tools[0],{...lobe.tools[0],name:'rightseek_agent_search'}])assert.throws(()=>validateCatalog(manifest,lobe,[replacement,...lobe.tools.slice(0,17)],init));});
+test('preserve approved research plugin separately and stage canonical review',()=>{const active=read('mcp.json'),review=read('review/unified-mcp.json'),p=read('plugin.json'),q=read('review/unified-plugin.json');assert.equal(p.name,q.name);assert.equal(active.mcpServers.rightseek.url,'https://rightseek.site/api/travel-insights-mcp');assert.equal(review.mcpServers.rightseek.url,manifest.remotes[0].url);assert.equal(q.extensions['com.openai'].review.commerce,false);});
