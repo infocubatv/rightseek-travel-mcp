@@ -2,7 +2,7 @@
   "author": "infocubatv",
   "authorUrl": "https://github.com/infocubatv",
   "cloudEndpoint": "https://rightseek.site/api/travel-mcp",
-  "description": "Travel search and price research, coverage, cost comparisons, and dated factual references.",
+  "description": "Free travel search and prepaid decision analysis using verified data and calculations.",
   "homepage": "https://rightseek.site/",
   "identifier": "infocubatv-rightseek-travel-mcp",
   "name": "RightSeek Travel",
@@ -10,8 +10,8 @@
   "resources": [],
   "tools": [
     {
-      "name": "rightseek_check_coverage",
-      "description": "Check configured coverage. Include full trip details, ages and occupancy to check route eligibility and local quotas. Ask for missing ages.",
+      "name": "rightseek_search",
+      "description": "Free flight, hotel or cruise search. Up to three matches for the requested criteria. Ten searches per UTC day. Supply the purchase country, party and child ages.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -37,7 +37,7 @@
           "packageOrigin": {
             "type": "string",
             "pattern": "^[A-Z]{3}$",
-            "description": "Only for an explicit flight + hotel package. Use category hotels, purchase market ES, the three-letter departure IATA code here, and a three-letter destination IATA code."
+            "description": "Only for an explicit flight + hotel package. Use category hotels, the selected purchase market, the three-letter departure IATA code here, and a three-letter destination IATA code. Coverage depends on market, airport pair, dates and occupancy."
           },
           "locale": {
             "type": "string",
@@ -116,7 +116,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9,
-            "description": "Flight passenger count including children and infants."
+            "description": "Required for flights: total passenger count including children and infants. Ask if unknown."
           },
           "cabin": {
             "type": "string",
@@ -144,7 +144,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9,
-            "description": "Adults only. Supply each child age separately."
+            "description": "Required for hotels and cruises: number of adults. Ask if unknown. Supply each child age separately."
           },
           "minRating": {
             "type": "number",
@@ -187,10 +187,6 @@
               "maxLength": 100
             },
             "description": "Explicit, non-sensitive requirements relevant to the trip."
-          },
-          "language": {
-            "type": "string",
-            "maxLength": 35
           }
         },
         "required": [
@@ -199,17 +195,7 @@
         ],
         "additionalProperties": false
       },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_search_travel",
-      "description": "Search connected sources for free. Find low-priced flights, hotel stays or cruises that match the trip, and return anonymized prices and links to individual RightSeek previews. Requires purchase country and category-specific dates and places. Saves a search record.",
-      "inputSchema": {
+      "outputSchema": {
         "type": "object",
         "properties": {
           "category": {
@@ -222,2156 +208,2897 @@
             "description": "Travel product to check: travel for flights, hotels for stays, or cruises for sailings."
           },
           "market": {
-            "type": "string",
-            "pattern": "^[A-Z]{2}$",
-            "description": "ISO two-letter country of purchase. Ask if unknown; do not infer it from the destination or language."
+            "type": "string"
           },
-          "residency": {
-            "type": "string",
-            "pattern": "^[A-Z]{2}$",
-            "description": "Optional country of residence for hotel rates, when expressly provided by the traveler. Never infer it from the purchase country."
+          "code": {
+            "type": "string"
           },
-          "packageOrigin": {
-            "type": "string",
-            "pattern": "^[A-Z]{3}$",
-            "description": "Only for an explicit flight + hotel package. Use category hotels, purchase market ES, the three-letter departure IATA code here, and a three-letter destination IATA code."
+          "message": {
+            "type": "string"
           },
-          "locale": {
-            "type": "string",
-            "description": "Preferred BCP 47 language tag.",
-            "maxLength": 35
+          "note": {
+            "type": "string"
           },
-          "origin": {
-            "type": "string",
-            "description": "Departure city or airport for flights.",
-            "maxLength": 100
+          "error": {
+            "type": "string"
           },
-          "destination": {
-            "type": "string",
-            "description": "Arrival city or airport, hotel city and country, or cruise destination.",
-            "maxLength": 100
+          "fields": {
+            "type": "object"
           },
-          "departure": {
-            "type": "string",
-            "description": "Flight or cruise departure date as YYYY-MM-DD."
+          "requiresReview": {
+            "type": "boolean"
           },
-          "departureEnd": {
-            "type": "string",
-            "description": "Optional last cruise departure date as YYYY-MM-DD."
+          "automaticSearch": {
+            "type": "boolean"
           },
-          "returnDate": {
-            "type": "string",
-            "description": "Flight return date as YYYY-MM-DD if requested."
+          "separateBookings": {
+            "type": "object"
           },
-          "flightChildAges": {
-            "type": "array",
-            "maxItems": 8,
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 11
-            },
-            "description": "Ages at departure, counted in passengers. Ask if missing."
+          "status": {
+            "type": "string"
           },
-          "childrenCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 8,
-            "description": "If traveling with children, ask for their ages and pass one age per child."
+          "access": {
+            "type": "string"
           },
-          "infantsOnLap": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 4,
-            "description": "Required for infants under two. Use 0 if all have seats."
-          },
-          "hotelChildAges": {
-            "type": "array",
-            "maxItems": 7,
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 17
-            },
-            "description": "Ages at check-in in addition to adult guests."
-          },
-          "cruiseChildAges": {
-            "type": "array",
-            "maxItems": 8,
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 17
-            },
-            "description": "Ages at sailing in addition to adult guests."
-          },
-          "returnEnd": {
-            "type": "string",
-            "description": "Last acceptable return date."
-          },
-          "passengers": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9,
-            "description": "Flight passenger count including children and infants."
-          },
-          "cabin": {
-            "type": "string",
-            "enum": [
-              "economy",
-              "premium_economy",
-              "business",
-              "first"
-            ],
-            "description": "Preferred flight cabin class. Defaults to economy."
-          },
-          "directOnly": {
-            "type": "boolean",
-            "description": "Set to true to limit flight results to nonstop itineraries."
-          },
-          "checkin": {
-            "type": "string",
-            "description": "Hotel arrival date as YYYY-MM-DD."
-          },
-          "checkout": {
-            "type": "string",
-            "description": "Hotel departure date as YYYY-MM-DD."
-          },
-          "guests": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9,
-            "description": "Adults only. Supply each child age separately."
-          },
-          "minRating": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 5,
-            "description": "Minimum hotel star rating on a 0–5 scale. Omit when the traveler has no minimum."
-          },
-          "freeCancellation": {
-            "type": "boolean",
-            "description": "Set to true to require a hotel rate with free cancellation."
-          },
-          "departurePort": {
-            "type": "string",
-            "maxLength": 100,
-            "description": "Cruise embarkation port or city, if requested."
-          },
-          "minNights": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 180,
-            "description": "Minimum number of nights for the cruise. Omit when the traveler has no minimum."
-          },
-          "maxNights": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 180,
-            "description": "Maximum number of nights for the cruise. Omit when the traveler has no maximum."
-          },
-          "budget": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100000000,
-            "description": "Maximum total in the quote currency, when the user requests a ceiling."
-          },
-          "requiredFeatures": {
-            "type": "array",
-            "maxItems": 15,
-            "items": {
-              "type": "string",
-              "maxLength": 100
-            },
-            "description": "Explicit, non-sensitive requirements relevant to the trip."
-          }
-        },
-        "required": [
-          "category",
-          "market"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "idempotentHint": false,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "rightseek_research_travel_prices",
-      "description": "Research connected travel sources for rounded price bands without individual preview links. Requires purchase country and complete trip criteria. Saves an anonymous search record.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "category": {
-            "type": "string",
-            "enum": [
-              "travel",
-              "hotels",
-              "cruises"
-            ],
-            "description": "Travel product to check: travel for flights, hotels for stays, or cruises for sailings."
-          },
-          "market": {
-            "type": "string",
-            "pattern": "^[A-Z]{2}$",
-            "description": "ISO two-letter country of purchase. Ask if unknown; do not infer it from the destination or language."
-          },
-          "residency": {
-            "type": "string",
-            "pattern": "^[A-Z]{2}$",
-            "description": "Optional country of residence for hotel rates, when expressly provided by the traveler. Never infer it from the purchase country."
-          },
-          "packageOrigin": {
-            "type": "string",
-            "pattern": "^[A-Z]{3}$",
-            "description": "Only for an explicit flight + hotel package. Use category hotels, purchase market ES, the three-letter departure IATA code here, and a three-letter destination IATA code."
-          },
-          "locale": {
-            "type": "string",
-            "description": "Preferred BCP 47 language tag.",
-            "maxLength": 35
-          },
-          "origin": {
-            "type": "string",
-            "description": "Departure city or airport for flights.",
-            "maxLength": 100
-          },
-          "destination": {
-            "type": "string",
-            "description": "Arrival city or airport, hotel city and country, or cruise destination.",
-            "maxLength": 100
-          },
-          "departure": {
-            "type": "string",
-            "description": "Flight or cruise departure date as YYYY-MM-DD."
-          },
-          "departureEnd": {
-            "type": "string",
-            "description": "Optional last cruise departure date as YYYY-MM-DD."
-          },
-          "returnDate": {
-            "type": "string",
-            "description": "Flight return date as YYYY-MM-DD if requested."
-          },
-          "flightChildAges": {
-            "type": "array",
-            "maxItems": 8,
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 11
-            },
-            "description": "Ages at departure, counted in passengers. Ask if missing."
-          },
-          "childrenCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 8,
-            "description": "If traveling with children, ask for their ages and pass one age per child."
-          },
-          "infantsOnLap": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 4,
-            "description": "Required for infants under two. Use 0 if all have seats."
-          },
-          "hotelChildAges": {
-            "type": "array",
-            "maxItems": 7,
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 17
-            },
-            "description": "Ages at check-in in addition to adult guests."
-          },
-          "cruiseChildAges": {
-            "type": "array",
-            "maxItems": 8,
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 17
-            },
-            "description": "Ages at sailing in addition to adult guests."
-          },
-          "returnEnd": {
-            "type": "string",
-            "description": "Last acceptable return date."
-          },
-          "passengers": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9,
-            "description": "Flight passenger count including children and infants."
-          },
-          "cabin": {
-            "type": "string",
-            "enum": [
-              "economy",
-              "premium_economy",
-              "business",
-              "first"
-            ],
-            "description": "Preferred flight cabin class. Defaults to economy."
-          },
-          "directOnly": {
-            "type": "boolean",
-            "description": "Set to true to limit flight results to nonstop itineraries."
-          },
-          "checkin": {
-            "type": "string",
-            "description": "Hotel arrival date as YYYY-MM-DD."
-          },
-          "checkout": {
-            "type": "string",
-            "description": "Hotel departure date as YYYY-MM-DD."
-          },
-          "guests": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9,
-            "description": "Adults only. Supply each child age separately."
-          },
-          "minRating": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 5,
-            "description": "Minimum hotel star rating on a 0–5 scale. Omit when the traveler has no minimum."
-          },
-          "freeCancellation": {
-            "type": "boolean",
-            "description": "Set to true to require a hotel rate with free cancellation."
-          },
-          "departurePort": {
-            "type": "string",
-            "maxLength": 100,
-            "description": "Cruise embarkation port or city, if requested."
-          },
-          "minNights": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 180,
-            "description": "Minimum number of nights for the cruise. Omit when the traveler has no minimum."
-          },
-          "maxNights": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 180,
-            "description": "Maximum number of nights for the cruise. Omit when the traveler has no maximum."
-          },
-          "budget": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100000000,
-            "description": "Maximum total in the quote currency, when the user requests a ceiling."
-          },
-          "requiredFeatures": {
-            "type": "array",
-            "maxItems": 15,
-            "items": {
-              "type": "string",
-              "maxLength": 100
-            },
-            "description": "Explicit, non-sensitive requirements relevant to the trip."
-          }
-        },
-        "required": [
-          "category",
-          "market"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "idempotentHint": false,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "rightseek_compare_options",
-      "description": "Calculate comparable supplied options: full or incomplete costs, cash including refundable deposits, budget constraints, and cost/time tradeoffs. Up to 50 options. No provider calls. Use matching scope and currency; this does not verify supplied offers.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "currency",
-          "scope",
-          "options"
-        ],
-        "properties": {
-          "currency": {
-            "type": "string",
-            "pattern": "^[A-Z]{3}$",
-            "description": "Supported ISO currency. All compared options must use this same currency."
-          },
-          "scope": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "key",
-              "unit",
-              "label"
-            ],
-            "properties": {
-              "key": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                "maxLength": 64
-              },
-              "unit": {
-                "type": "string",
-                "enum": [
-                  "trip",
-                  "purchase",
-                  "month",
-                  "year",
-                  "custom"
-                ]
-              },
-              "label": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 160
-              }
-            }
-          },
-          "budget": {
-            "type": "string",
-            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,4})?$",
-            "description": "Non-negative decimal in the stated currency. No grouping separators or implicit exchange conversion."
-          },
-          "cashBudget": {
-            "type": "string",
-            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,4})?$",
-            "description": "Non-negative decimal in the stated currency. No grouping separators or implicit exchange conversion."
-          },
-          "maxDurationMinutes": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 10000000
-          },
-          "requiredFeatures": {
-            "type": "array",
-            "maxItems": 20,
-            "uniqueItems": true,
-            "items": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-              "maxLength": 64
-            }
-          },
-          "requireCurrent": {
-            "type": "boolean",
-            "default": false,
-            "description": "When true, a supplied observation time and unexpired validity are required. Analysis remains available for older inputs."
-          },
-          "objectives": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 3,
-            "uniqueItems": true,
-            "items": {
-              "type": "string",
-              "enum": [
-                "cost",
-                "cash",
-                "duration"
-              ]
-            },
-            "default": [
-              "cost"
-            ],
-            "description": "Objectives to minimize on the Pareto frontier; no opaque weighted score."
+          "reference": {
+            "type": "object"
           },
           "options": {
             "type": "array",
-            "minItems": 1,
-            "maxItems": 50,
+            "maxItems": 3,
             "items": {
               "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "id",
-                "label",
-                "currency",
-                "scopeKey",
-                "costs",
-                "allRequiredCostsKnown"
-              ],
               "properties": {
-                "id": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                  "maxLength": 64
+                "option": {
+                  "type": "integer"
                 },
-                "label": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 160
+                "quoteRange": {
+                  "type": "object",
+                  "properties": {
+                    "low": {
+                      "type": "number"
+                    },
+                    "high": {
+                      "type": "number"
+                    },
+                    "currency": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "low",
+                    "high",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "routeType": {
+                  "type": "string"
+                },
+                "propertyChargeNotice": {
+                  "type": "string"
+                },
+                "quoteSource": {
+                  "type": "string"
+                },
+                "accessFee": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "number"
+                    },
+                    "currency": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "previewUrl": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "quoteRange"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "priceBands": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "low": {
+                  "type": "number"
+                },
+                "high": {
+                  "type": "number"
                 },
                 "currency": {
-                  "type": "string",
-                  "pattern": "^[A-Z]{3}$"
+                  "type": "string"
                 },
-                "scopeKey": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                  "maxLength": 64
-                },
-                "costs": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 20,
-                  "items": {
+                "comparableQuotes": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "currency",
+                "low",
+                "high",
+                "comparableQuotes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "status"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://rightseek/search-v1.html"
+        }
+      }
+    },
+    {
+      "name": "rightseek_intelligence",
+      "description": "With explicit consent, use one prepaid analysis unit on success. Supply a unique UUID and reuse it only to retry the same inquiry. Inputs can be omitted for historical flight delays (JAX-MIA), reference rent (ZIP and bedrooms) or annual US housing trends (state codes). Use a private bearer credential. Agent credit setup: https://rightseek.site/agent-payments.txt",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "confirmUse": {
+            "const": true
+          },
+          "inputs": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "compare_options": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "currency",
+                  "scope",
+                  "options"
+                ],
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$",
+                    "description": "Supported ISO currency. All compared options must use this same currency."
+                  },
+                  "scope": {
                     "type": "object",
                     "additionalProperties": false,
                     "required": [
-                      "id",
-                      "label",
-                      "amount",
-                      "kind"
+                      "key",
+                      "unit",
+                      "label"
                     ],
                     "properties": {
-                      "id": {
+                      "key": {
                         "type": "string",
                         "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
                         "maxLength": 64
                       },
-                      "label": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 160
-                      },
-                      "amount": {
-                        "anyOf": [
-                          {
-                            "type": "string",
-                            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,4})?$",
-                            "description": "Non-negative decimal in the stated currency. No grouping separators or implicit exchange conversion."
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "quantity": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 1000000,
-                        "default": 1,
-                        "description": "Exact number of these priced units supplied by the caller; never inferred from nights, rooms or travelers."
-                      },
-                      "kind": {
+                      "unit": {
                         "type": "string",
                         "enum": [
-                          "required",
-                          "optional",
-                          "refundable_deposit"
-                        ],
-                        "description": "Optional costs are not selected. Put any selected extra in required. Refundable deposits affect cash, not final cost."
-                      }
-                    }
-                  }
-                },
-                "allRequiredCostsKnown": {
-                  "type": "boolean",
-                  "description": "Caller declaration that no mandatory costs or refundable deposits are missing. A null required amount still leaves the total unknown."
-                },
-                "durationMinutes": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 10000000
-                },
-                "features": {
-                  "type": "array",
-                  "maxItems": 20,
-                  "uniqueItems": true,
-                  "items": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                    "maxLength": 64
-                  }
-                },
-                "observedAt": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "format": "date-time",
-                      "maxLength": 35
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "validUntil": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "format": "date-time",
-                      "maxLength": 35
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_optimize_bundles",
-      "description": "Select one supplied option per group and compare up to four constraint scenarios exactly within bounded combination limits. One currency and scope, integer minor units; additive time only when nonoverlapping. Enforces declared shared compatibility keys, preserves unknown costs, returns distinct cost/cash/time winners and minimum single-constraint relaxations. Does not search or verify offers; no provider calls.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "scope",
-          "currency",
-          "durationMode",
-          "groups",
-          "scenarios"
-        ],
-        "properties": {
-          "scope": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "key",
-              "unit",
-              "label"
-            ],
-            "properties": {
-              "key": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                "maxLength": 64
-              },
-              "unit": {
-                "type": "string",
-                "enum": [
-                  "trip",
-                  "purchase",
-                  "month",
-                  "year",
-                  "custom"
-                ]
-              },
-              "label": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 160
-              }
-            }
-          },
-          "currency": {
-            "type": "string",
-            "pattern": "^[A-Z]{3}$"
-          },
-          "durationMode": {
-            "type": "string",
-            "enum": [
-              "not_compared",
-              "additive_nonoverlapping_minutes"
-            ]
-          },
-          "groups": {
-            "type": "array",
-            "minItems": 2,
-            "maxItems": 5,
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "id",
-                "label",
-                "options"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                  "maxLength": 64
-                },
-                "label": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 160
-                },
-                "matchKeys": {
-                  "type": "array",
-                  "maxItems": 4,
-                  "uniqueItems": true,
-                  "items": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                    "maxLength": 64
-                  }
-                },
-                "options": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 30,
-                  "items": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "id",
-                      "label",
-                      "scopeKey",
-                      "currency",
-                      "costMinor",
-                      "cashMinor"
-                    ],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                        "maxLength": 64
+                          "trip",
+                          "purchase",
+                          "month",
+                          "year",
+                          "custom"
+                        ]
                       },
                       "label": {
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 160
-                      },
-                      "scopeKey": {
+                      }
+                    }
+                  },
+                  "budget": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,4})?$",
+                    "description": "Non-negative decimal in the stated currency. No grouping separators or implicit exchange conversion."
+                  },
+                  "cashBudget": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,4})?$",
+                    "description": "Non-negative decimal in the stated currency. No grouping separators or implicit exchange conversion."
+                  },
+                  "maxDurationMinutes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "requiredFeatures": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                      "maxLength": 64
+                    }
+                  },
+                  "requireCurrent": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "When true, a supplied observation time and unexpired validity are required. Analysis remains available for older inputs."
+                  },
+                  "objectives": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "cost",
+                        "cash",
+                        "duration"
+                      ]
+                    },
+                    "default": [
+                      "cost"
+                    ],
+                    "description": "Objectives to minimize on the Pareto frontier; no opaque weighted score."
+                  },
+                  "options": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "label",
+                        "currency",
+                        "scopeKey",
+                        "costs",
+                        "allRequiredCostsKnown"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                          "maxLength": 64
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "scopeKey": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                          "maxLength": 64
+                        },
+                        "costs": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "id",
+                              "label",
+                              "amount",
+                              "kind"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                                "maxLength": 64
+                              },
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "amount": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,4})?$",
+                                    "description": "Non-negative decimal in the stated currency. No grouping separators or implicit exchange conversion."
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000000,
+                                "default": 1,
+                                "description": "Exact number of these priced units supplied by the caller; never inferred from nights, rooms or travelers."
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "required",
+                                  "optional",
+                                  "refundable_deposit"
+                                ],
+                                "description": "Optional costs are not selected. Put any selected extra in required. Refundable deposits affect cash, not final cost."
+                              }
+                            }
+                          }
+                        },
+                        "allRequiredCostsKnown": {
+                          "type": "boolean",
+                          "description": "Caller declaration that no mandatory costs or refundable deposits are missing. A null required amount still leaves the total unknown."
+                        },
+                        "durationMinutes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
+                        "features": {
+                          "type": "array",
+                          "maxItems": 20,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                            "maxLength": 64
+                          }
+                        },
+                        "observedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "maxLength": 35
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "validUntil": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "maxLength": 35
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "optimize_bundles": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scope",
+                  "currency",
+                  "durationMode",
+                  "groups",
+                  "scenarios"
+                ],
+                "properties": {
+                  "scope": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "key",
+                      "unit",
+                      "label"
+                    ],
+                    "properties": {
+                      "key": {
                         "type": "string",
                         "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
                         "maxLength": 64
                       },
-                      "currency": {
+                      "unit": {
                         "type": "string",
-                        "pattern": "^[A-Z]{3}$"
-                      },
-                      "costMinor": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 1000000000000
-                          },
-                          {
-                            "type": "null"
-                          }
+                        "enum": [
+                          "trip",
+                          "purchase",
+                          "month",
+                          "year",
+                          "custom"
                         ]
                       },
-                      "cashMinor": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 1000000000000
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "durationMinutes": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 10000000
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "match": {
-                        "type": "object",
-                        "maxProperties": 4,
-                        "additionalProperties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      }
+                    }
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "durationMode": {
+                    "type": "string",
+                    "enum": [
+                      "not_compared",
+                      "additive_nonoverlapping_minutes"
+                    ]
+                  },
+                  "groups": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 5,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "label",
+                        "options"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                          "maxLength": 64
+                        },
+                        "label": {
                           "type": "string",
                           "minLength": 1,
-                          "maxLength": 100
+                          "maxLength": 160
+                        },
+                        "matchKeys": {
+                          "type": "array",
+                          "maxItems": 4,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                            "maxLength": 64
+                          }
+                        },
+                        "options": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 30,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "id",
+                              "label",
+                              "scopeKey",
+                              "currency",
+                              "costMinor",
+                              "cashMinor"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                                "maxLength": 64
+                              },
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "scopeKey": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                                "maxLength": 64
+                              },
+                              "currency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                              },
+                              "costMinor": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 1000000000000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "cashMinor": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 1000000000000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "durationMinutes": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 10000000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "match": {
+                                "type": "object",
+                                "maxProperties": 4,
+                                "additionalProperties": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "scenarios": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                          "maxLength": 64
+                        },
+                        "budgetMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000000000
+                        },
+                        "cashBudgetMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000000000
+                        },
+                        "maxDurationMinutes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
                         }
                       }
                     }
                   }
                 }
-              }
-            }
-          },
-          "scenarios": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 4,
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "id"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                  "maxLength": 64
-                },
-                "budgetMinor": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 1000000000000
-                },
-                "cashBudgetMinor": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 1000000000000
-                },
-                "maxDurationMinutes": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 10000000
-                }
-              }
-            }
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_market_sample",
-      "description": "Analyze supplied comparable historical prices across two equal nonoverlapping UTC windows. Deduplicates caller-declared item keys, excludes conflicting or unknown latest totals and the optional target item, reports median/quartiles, descriptive target percentile and matched-item change. Not a verified market index, appraisal, inventory, bargain or forecast; no provider calls or persistence.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "scopeKey",
-          "currency",
-          "priceBasis",
-          "asOf",
-          "windowDays",
-          "observations"
-        ],
-        "properties": {
-          "scopeKey": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-            "maxLength": 64
-          },
-          "currency": {
-            "type": "string",
-            "pattern": "^[A-Z]{3}$"
-          },
-          "priceBasis": {
-            "type": "string",
-            "enum": [
-              "purchase_total",
-              "monthly_total",
-              "party_total",
-              "whole_stay",
-              "unit_total"
-            ]
-          },
-          "asOf": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-          },
-          "windowDays": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 180
-          },
-          "observations": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 250,
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "comparableKey",
-                "observedOn",
-                "scopeKey",
-                "currency",
-                "priceBasis",
-                "totalMinor"
-              ],
-              "properties": {
-                "comparableKey": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                  "maxLength": 64
-                },
-                "observedOn": {
-                  "type": "string",
-                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-                },
-                "scopeKey": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                  "maxLength": 64
-                },
-                "currency": {
-                  "type": "string",
-                  "pattern": "^[A-Z]{3}$"
-                },
-                "priceBasis": {
-                  "type": "string",
-                  "enum": [
-                    "purchase_total",
-                    "monthly_total",
-                    "party_total",
-                    "whole_stay",
-                    "unit_total"
-                  ]
-                },
-                "totalMinor": {
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 1000000000000
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "target": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "comparableKey",
-              "totalMinor"
-            ],
-            "properties": {
-              "comparableKey": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
-                "maxLength": 64
               },
-              "totalMinor": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 1000000000000
-              }
-            }
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_transport_reference",
-      "description": "Read fixed dated EIA regular gasoline/on-highway diesel averages and BTS domestic origin-airport itinerary fare means. Discover exact coverage IDs, compare one dataset and fuel grade at a time; optional supplied gallons for fuel cost. Not current station prices, route-specific fare comparisons, availability or forecasts. No provider calls.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "dataset",
-          "action"
-        ],
-        "properties": {
-          "dataset": {
-            "type": "string",
-            "enum": [
-              "fuel",
-              "airfare"
-            ]
-          },
-          "action": {
-            "type": "string",
-            "enum": [
-              "coverage",
-              "compare"
-            ]
-          },
-          "ids": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 10,
-            "uniqueItems": true,
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 32
-            }
-          },
-          "fuelType": {
-            "type": "string",
-            "enum": [
-              "regular_gasoline",
-              "on_highway_diesel"
-            ]
-          },
-          "gallons": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1000000
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_flight_punctuality",
-      "description": "Compare fixed September 2026 BTS arrival and departure percentages for 45 selected airports, or on-time arrival and published cancellation rates with scheduled and cancelled operations for 12 operating carriers or 8 marketing carriers/networks. Compare one scope only; discover exact IDs through coverage; 1–10 IDs per comparison. Historical aggregate domestic data, not route or flight-specific predictions, delay causes or availability. No provider calls.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "scope",
-          "action"
-        ],
-        "properties": {
-          "scope": {
-            "type": "string",
-            "enum": [
-              "airport",
-              "operating_carrier",
-              "marketing_carrier"
-            ]
-          },
-          "action": {
-            "type": "string",
-            "enum": [
-              "coverage",
-              "compare"
-            ]
-          },
-          "ids": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 10,
-            "uniqueItems": true,
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            }
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_flight_route_history",
-      "description": "Look up historical September 2026 reported domestic nonstop operations by directed airport pair, all reporting operators or specific reporting-carrier codes. Discover exact coverage and destinations (coverage with includeRouteOptions:true returns the historical selection catalog), then compare 1–10 distinct routes in one carrier scope. 353 airports, 5,786 directed routes, 12 operators; TripStow CC0 BTS-derived archive with scheduled and cancelled counts reconciled per operator to DOT table 6A, not a direct official download or independent route-level verification. Arrival and cancellation denominators are distinct. No provider calls, current service, fare, availability or prediction.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "action"
-        ],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "coverage",
-              "destinations",
-              "compare"
-            ]
-          },
-          "includeRouteOptions": {
-            "type": "boolean",
-            "description": "Coverage only. Include the historical origin-to-destination catalog by reporting operator or all operators."
-          },
-          "origin": {
-            "type": "string",
-            "pattern": "^[A-Z]{3}$"
-          },
-          "carrier": {
-            "type": "string",
-            "enum": [
-              "AA",
-              "AS",
-              "B6",
-              "DL",
-              "F9",
-              "G4",
-              "MQ",
-              "OH",
-              "OO",
-              "UA",
-              "WN",
-              "YX"
-            ]
-          },
-          "items": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 10,
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "origin",
-                "destination"
-              ],
-              "properties": {
-                "origin": {
-                  "type": "string",
-                  "pattern": "^[A-Z]{3}$"
-                },
-                "destination": {
-                  "type": "string",
-                  "pattern": "^[A-Z]{3}$"
-                },
-                "carrier": {
-                  "type": "string",
-                  "enum": [
-                    "AA",
-                    "AS",
-                    "B6",
-                    "DL",
-                    "F9",
-                    "G4",
-                    "MQ",
-                    "OH",
-                    "OO",
-                    "UA",
-                    "WN",
-                    "YX"
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_compare_offer_identity",
-      "description": "Assess whether supplied offers refer to the same physical asset, distinct listings, or merely comparable price scopes. Unknown taxes, occupancy, baggage, dates or condition remain unresolved. No provider calls, data licensing or price verification.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "left",
-          "right"
-        ],
-        "properties": {
-          "left": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "category",
-              "terms"
-            ],
-            "properties": {
-              "category": {
-                "type": "string",
-                "enum": [
-                  "vehicle",
-                  "property",
-                  "flight",
-                  "hotel",
-                  "cruise"
-                ]
-              },
-              "sourceId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 180
-              },
-              "listingId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 180
-              },
-              "asset": {
+              "market_sample": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "scheme",
-                  "value"
+                  "scopeKey",
+                  "currency",
+                  "priceBasis",
+                  "asOf",
+                  "windowDays",
+                  "observations"
                 ],
                 "properties": {
-                  "scheme": {
+                  "scopeKey": {
                     "type": "string",
-                    "enum": [
-                      "VIN",
-                      "PARCEL",
-                      "HOTEL_PROPERTY",
-                      "FLIGHT_ITINERARY",
-                      "CRUISE_SAILING"
-                    ]
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                    "maxLength": 64
                   },
-                  "value": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  }
-                }
-              },
-              "terms": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
                   "currency": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
+                    "pattern": "^[A-Z]{3}$"
                   },
                   "priceBasis": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "variantKey": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "occupancyKey": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "dateStart": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "dateEnd": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "taxesStatus": {
-                    "type": "string",
                     "enum": [
-                      "included",
-                      "excluded",
-                      "unknown"
+                      "purchase_total",
+                      "monthly_total",
+                      "party_total",
+                      "whole_stay",
+                      "unit_total"
                     ]
                   },
-                  "conditionKey": {
+                  "asOf": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                   },
-                  "regionKey": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
+                  "windowDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 180
                   },
-                  "baggageKey": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
+                  "observations": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 250,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "comparableKey",
+                        "observedOn",
+                        "scopeKey",
+                        "currency",
+                        "priceBasis",
+                        "totalMinor"
+                      ],
+                      "properties": {
+                        "comparableKey": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                          "maxLength": 64
+                        },
+                        "observedOn": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "scopeKey": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                          "maxLength": 64
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "priceBasis": {
+                          "type": "string",
+                          "enum": [
+                            "purchase_total",
+                            "monthly_total",
+                            "party_total",
+                            "whole_stay",
+                            "unit_total"
+                          ]
+                        },
+                        "totalMinor": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 1000000000000
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
                   },
-                  "cancellationKey": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "gratuitiesStatus": {
-                    "type": "string",
-                    "enum": [
-                      "included",
-                      "excluded",
-                      "unknown"
-                    ]
-                  },
-                  "routeKey": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "tripType": {
-                    "type": "string",
-                    "enum": [
-                      "one_way",
-                      "round_trip"
-                    ]
+                  "target": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "comparableKey",
+                      "totalMinor"
+                    ],
+                    "properties": {
+                      "comparableKey": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                        "maxLength": 64
+                      },
+                      "totalMinor": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000000000
+                      }
+                    }
                   }
                 }
-              }
-            }
-          },
-          "right": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "category",
-              "terms"
-            ],
-            "properties": {
-              "category": {
-                "type": "string",
-                "enum": [
-                  "vehicle",
-                  "property",
-                  "flight",
-                  "hotel",
-                  "cruise"
-                ]
               },
-              "sourceId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 180
-              },
-              "listingId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 180
-              },
-              "asset": {
+              "transport_reference": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "scheme",
-                  "value"
+                  "dataset",
+                  "action"
                 ],
                 "properties": {
-                  "scheme": {
+                  "dataset": {
                     "type": "string",
                     "enum": [
-                      "VIN",
-                      "PARCEL",
-                      "HOTEL_PROPERTY",
-                      "FLIGHT_ITINERARY",
-                      "CRUISE_SAILING"
+                      "fuel",
+                      "airfare"
                     ]
                   },
-                  "value": {
+                  "action": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
+                    "enum": [
+                      "coverage",
+                      "compare"
+                    ]
+                  },
+                  "ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    }
+                  },
+                  "fuelType": {
+                    "type": "string",
+                    "enum": [
+                      "regular_gasoline",
+                      "on_highway_diesel"
+                    ]
+                  },
+                  "gallons": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
                   }
                 }
               },
-              "terms": {
+              "flight_punctuality": {
                 "type": "object",
                 "additionalProperties": false,
+                "required": [
+                  "scope",
+                  "action"
+                ],
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "airport",
+                      "operating_carrier",
+                      "marketing_carrier"
+                    ]
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "coverage",
+                      "compare"
+                    ]
+                  },
+                  "ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  }
+                }
+              },
+              "flight_route_history": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "coverage",
+                      "destinations",
+                      "compare"
+                    ]
+                  },
+                  "includeRouteOptions": {
+                    "type": "boolean",
+                    "description": "Coverage only. Include the historical origin-to-destination catalog by reporting operator or all operators."
+                  },
+                  "origin": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "carrier": {
+                    "type": "string",
+                    "enum": [
+                      "AA",
+                      "AS",
+                      "B6",
+                      "DL",
+                      "F9",
+                      "G4",
+                      "MQ",
+                      "OH",
+                      "OO",
+                      "UA",
+                      "WN",
+                      "YX"
+                    ]
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "origin",
+                        "destination"
+                      ],
+                      "properties": {
+                        "origin": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "destination": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "carrier": {
+                          "type": "string",
+                          "enum": [
+                            "AA",
+                            "AS",
+                            "B6",
+                            "DL",
+                            "F9",
+                            "G4",
+                            "MQ",
+                            "OH",
+                            "OO",
+                            "UA",
+                            "WN",
+                            "YX"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "compare_offer_identity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "left",
+                  "right"
+                ],
+                "properties": {
+                  "left": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "category",
+                      "terms"
+                    ],
+                    "properties": {
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "vehicle",
+                          "property",
+                          "flight",
+                          "hotel",
+                          "cruise"
+                        ]
+                      },
+                      "sourceId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 180
+                      },
+                      "listingId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 180
+                      },
+                      "asset": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "scheme",
+                          "value"
+                        ],
+                        "properties": {
+                          "scheme": {
+                            "type": "string",
+                            "enum": [
+                              "VIN",
+                              "PARCEL",
+                              "HOTEL_PROPERTY",
+                              "FLIGHT_ITINERARY",
+                              "CRUISE_SAILING"
+                            ]
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          }
+                        }
+                      },
+                      "terms": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "currency": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "priceBasis": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "variantKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "occupancyKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "dateStart": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "dateEnd": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "taxesStatus": {
+                            "type": "string",
+                            "enum": [
+                              "included",
+                              "excluded",
+                              "unknown"
+                            ]
+                          },
+                          "conditionKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "regionKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "baggageKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "cancellationKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "gratuitiesStatus": {
+                            "type": "string",
+                            "enum": [
+                              "included",
+                              "excluded",
+                              "unknown"
+                            ]
+                          },
+                          "routeKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "tripType": {
+                            "type": "string",
+                            "enum": [
+                              "one_way",
+                              "round_trip"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "category",
+                      "terms"
+                    ],
+                    "properties": {
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "vehicle",
+                          "property",
+                          "flight",
+                          "hotel",
+                          "cruise"
+                        ]
+                      },
+                      "sourceId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 180
+                      },
+                      "listingId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 180
+                      },
+                      "asset": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "scheme",
+                          "value"
+                        ],
+                        "properties": {
+                          "scheme": {
+                            "type": "string",
+                            "enum": [
+                              "VIN",
+                              "PARCEL",
+                              "HOTEL_PROPERTY",
+                              "FLIGHT_ITINERARY",
+                              "CRUISE_SAILING"
+                            ]
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          }
+                        }
+                      },
+                      "terms": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "currency": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "priceBasis": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "variantKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "occupancyKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "dateStart": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "dateEnd": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "taxesStatus": {
+                            "type": "string",
+                            "enum": [
+                              "included",
+                              "excluded",
+                              "unknown"
+                            ]
+                          },
+                          "conditionKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "regionKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "baggageKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "cancellationKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "gratuitiesStatus": {
+                            "type": "string",
+                            "enum": [
+                              "included",
+                              "excluded",
+                              "unknown"
+                            ]
+                          },
+                          "routeKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 180
+                          },
+                          "tripType": {
+                            "type": "string",
+                            "enum": [
+                              "one_way",
+                              "round_trip"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "vehicle_costs": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "currency",
+                  "annualMiles",
+                  "years",
+                  "vehicles"
+                ],
                 "properties": {
                   "currency": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
+                    "const": "USD"
                   },
-                  "priceBasis": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
+                  "annualMiles": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200000
                   },
-                  "variantKey": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
+                  "years": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 20
                   },
-                  "occupancyKey": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "dateStart": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "dateEnd": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "taxesStatus": {
+                  "vehicles": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "label",
+                        "energy"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 50,
+                          "pattern": "^[A-Za-z0-9_-]+$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "purchasePrice": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
+                        "annualInsurance": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
+                        "annualMaintenance": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
+                        "annualRegistration": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
+                        "oneTimeFees": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
+                        "resaleValue": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
+                        "energy": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "type",
+                                "mpg",
+                                "pricePerGallon"
+                              ],
+                              "properties": {
+                                "type": {
+                                  "const": "liquid_fuel"
+                                },
+                                "mpg": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 300
+                                },
+                                "pricePerGallon": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "type",
+                                "kwhPer100Miles",
+                                "pricePerKwh"
+                              ],
+                              "properties": {
+                                "type": {
+                                  "const": "electric"
+                                },
+                                "kwhPer100Miles": {
+                                  "type": "number",
+                                  "minimum": 0.1,
+                                  "maximum": 300
+                                },
+                                "pricePerKwh": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 10
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "type"
+                              ],
+                              "properties": {
+                                "type": {
+                                  "const": "plug_in_hybrid"
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "type"
+                              ],
+                              "properties": {
+                                "type": {
+                                  "const": "unsupported"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "vehicle_efficiency": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
                     "type": "string",
                     "enum": [
-                      "included",
-                      "excluded",
-                      "unknown"
+                      "years",
+                      "makes",
+                      "models",
+                      "options",
+                      "vehicle"
                     ]
                   },
-                  "conditionKey": {
+                  "year": {
+                    "type": "integer",
+                    "minimum": 1984,
+                    "maximum": 2100
+                  },
+                  "make": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 180
+                    "maxLength": 100
                   },
-                  "regionKey": {
+                  "model": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 180
+                    "maxLength": 100
                   },
-                  "baggageKey": {
+                  "vehicleId": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "cancellationKey": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "gratuitiesStatus": {
+                    "pattern": "^[1-9][0-9]{0,6}$"
+                  }
+                }
+              },
+              "vehicle_efficiency_archive": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
                     "type": "string",
                     "enum": [
-                      "included",
-                      "excluded",
-                      "unknown"
+                      "years",
+                      "makes",
+                      "models",
+                      "options",
+                      "vehicle"
                     ]
                   },
-                  "routeKey": {
+                  "year": {
+                    "type": "integer",
+                    "minimum": 1984,
+                    "maximum": 2100
+                  },
+                  "make": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 180
+                    "maxLength": 100
                   },
-                  "tripType": {
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "vehicleId": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,6}$"
+                  }
+                }
+              },
+              "vehicle_safety": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
                     "type": "string",
                     "enum": [
-                      "one_way",
-                      "round_trip"
+                      "recalls",
+                      "variants",
+                      "rating"
                     ]
+                  },
+                  "year": {
+                    "type": "integer",
+                    "minimum": 1900,
+                    "maximum": 2100
+                  },
+                  "make": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "vehicleId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "oneOf": [
+                  {
+                    "properties": {
+                      "action": {
+                        "enum": [
+                          "recalls",
+                          "variants"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "year",
+                      "make",
+                      "model"
+                    ],
+                    "not": {
+                      "required": [
+                        "vehicleId"
+                      ]
+                    }
+                  },
+                  {
+                    "properties": {
+                      "action": {
+                        "const": "rating"
+                      }
+                    },
+                    "required": [
+                      "vehicleId"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "year"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "make"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "model"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "housing_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "zip",
+                  "bedrooms"
+                ],
+                "properties": {
+                  "zip": {
+                    "type": "string",
+                    "pattern": "^[0-9]{5}$"
+                  },
+                  "bedrooms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4,
+                    "description": "0 is a studio. The reference covers 0–4 bedrooms; larger homes are not extrapolated."
+                  }
+                }
+              },
+              "housing_trends": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "stateCodes"
+                ],
+                "properties": {
+                  "stateCodes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    }
+                  },
+                  "horizon": {
+                    "type": "string",
+                    "enum": [
+                      "oneQuarter",
+                      "oneYear",
+                      "fiveYears",
+                      "since1991"
+                    ],
+                    "default": "oneYear"
+                  }
+                }
+              },
+              "metro_trends": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "search",
+                      "compare"
+                    ]
+                  },
+                  "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "metroNames": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 150
+                    }
+                  },
+                  "horizon": {
+                    "type": "string",
+                    "enum": [
+                      "oneQuarter",
+                      "oneYear",
+                      "fiveYears",
+                      "since1991"
+                    ],
+                    "default": "oneYear"
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "query"
+                    ],
+                    "properties": {
+                      "action": {
+                        "const": "search"
+                      }
+                    },
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "metroNames"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "horizon"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "metroNames"
+                    ],
+                    "properties": {
+                      "action": {
+                        "const": "compare"
+                      }
+                    },
+                    "not": {
+                      "required": [
+                        "query"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "ireland_cso_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "group",
+                  "areaCodes",
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "group": {
+                    "type": "string",
+                    "enum": [
+                      "index",
+                      "sales"
+                    ],
+                    "description": "index: mix-adjusted RPPI and published 1, 3, 12-month changes; sales: market-based household purchases, stamp-duty filings, all buyer and dwelling statuses."
+                  },
+                  "areaCodes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "10",
+                        "11",
+                        "12",
+                        "14",
+                        "15",
+                        "19",
+                        "21",
+                        "22",
+                        "23",
+                        "24",
+                        "-",
+                        "01",
+                        "02",
+                        "05",
+                        "06",
+                        "07",
+                        "08",
+                        "09",
+                        "03",
+                        "04",
+                        "13",
+                        "20",
+                        "30",
+                        "31",
+                        "32",
+                        "33",
+                        "34",
+                        "40",
+                        "41",
+                        "42",
+                        "43",
+                        "44",
+                        "50",
+                        "51",
+                        "52",
+                        "53",
+                        "54",
+                        "60",
+                        "61",
+                        "62",
+                        "63",
+                        "64",
+                        "70",
+                        "71",
+                        "73",
+                        "74",
+                        "75",
+                        "76",
+                        "80",
+                        "81",
+                        "82",
+                        "83"
+                      ]
+                    },
+                    "description": "Group-specific CSO area/category codes. Use - for national; index 05 Dublin all properties, 03 excluding Dublin; sales 40 Dublin, 42 Dún Laoghaire-Rathdown, 22 Longford. See source metadata for all codes."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "Inclusive 1–13 completed months; index since 2005-01, sales since 2010-01."
+                  }
+                }
+              },
+              "worldbank_data360_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "metrics",
+                  "economyCodes",
+                  "fromYear",
+                  "toYear"
+                ],
+                "properties": {
+                  "metrics": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "population",
+                        "gdp_ppp_per_capita",
+                        "inflation",
+                        "urban_share",
+                        "air_passengers",
+                        "household_consumption_ppp",
+                        "gni_ppp_per_capita",
+                        "official_fx",
+                        "household_ppp_factor",
+                        "lending_rate",
+                        "electricity_access",
+                        "internet_use",
+                        "unemployment",
+                        "air_departures"
+                      ]
+                    }
+                  },
+                  "economyCodes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "ABW",
+                        "AFG",
+                        "AGO",
+                        "ALB",
+                        "AND",
+                        "ARE",
+                        "ARG",
+                        "ARM",
+                        "ASM",
+                        "ATG",
+                        "AUS",
+                        "AUT",
+                        "AZE",
+                        "BDI",
+                        "BEL",
+                        "BEN",
+                        "BFA",
+                        "BGD",
+                        "BGR",
+                        "BHR",
+                        "BHS",
+                        "BIH",
+                        "BLR",
+                        "BLZ",
+                        "BMU",
+                        "BOL",
+                        "BRA",
+                        "BRB",
+                        "BRN",
+                        "BTN",
+                        "BWA",
+                        "CAF",
+                        "CAN",
+                        "CHE",
+                        "CHI",
+                        "CHL",
+                        "CHN",
+                        "CIV",
+                        "CMR",
+                        "COD",
+                        "COG",
+                        "COL",
+                        "COM",
+                        "CPV",
+                        "CRI",
+                        "CUB",
+                        "CUW",
+                        "CYM",
+                        "CYP",
+                        "CZE",
+                        "DEU",
+                        "DJI",
+                        "DMA",
+                        "DNK",
+                        "DOM",
+                        "DZA",
+                        "ECU",
+                        "EGY",
+                        "ERI",
+                        "ESP",
+                        "EST",
+                        "ETH",
+                        "FIN",
+                        "FJI",
+                        "FRA",
+                        "FRO",
+                        "FSM",
+                        "GAB",
+                        "GBR",
+                        "GEO",
+                        "GHA",
+                        "GIB",
+                        "GIN",
+                        "GMB",
+                        "GNB",
+                        "GNQ",
+                        "GRC",
+                        "GRD",
+                        "GRL",
+                        "GTM",
+                        "GUM",
+                        "GUY",
+                        "HKG",
+                        "HND",
+                        "HRV",
+                        "HTI",
+                        "HUN",
+                        "IDN",
+                        "IMN",
+                        "IND",
+                        "IRL",
+                        "IRN",
+                        "IRQ",
+                        "ISL",
+                        "ISR",
+                        "ITA",
+                        "JAM",
+                        "JOR",
+                        "JPN",
+                        "KAZ",
+                        "KEN",
+                        "KGZ",
+                        "KHM",
+                        "KIR",
+                        "KNA",
+                        "KOR",
+                        "KWT",
+                        "LAO",
+                        "LBN",
+                        "LBR",
+                        "LBY",
+                        "LCA",
+                        "LIE",
+                        "LKA",
+                        "LSO",
+                        "LTU",
+                        "LUX",
+                        "LVA",
+                        "MAC",
+                        "MAF",
+                        "MAR",
+                        "MCO",
+                        "MDA",
+                        "MDG",
+                        "MDV",
+                        "MEX",
+                        "MHL",
+                        "MKD",
+                        "MLI",
+                        "MLT",
+                        "MMR",
+                        "MNE",
+                        "MNG",
+                        "MNP",
+                        "MOZ",
+                        "MRT",
+                        "MUS",
+                        "MWI",
+                        "MYS",
+                        "NAM",
+                        "NCL",
+                        "NER",
+                        "NGA",
+                        "NIC",
+                        "NLD",
+                        "NOR",
+                        "NPL",
+                        "NRU",
+                        "NZL",
+                        "OMN",
+                        "PAK",
+                        "PAN",
+                        "PER",
+                        "PHL",
+                        "PLW",
+                        "PNG",
+                        "POL",
+                        "PRI",
+                        "PRK",
+                        "PRT",
+                        "PRY",
+                        "PSE",
+                        "PYF",
+                        "QAT",
+                        "ROU",
+                        "RUS",
+                        "RWA",
+                        "SAU",
+                        "SDN",
+                        "SEN",
+                        "SGP",
+                        "SLB",
+                        "SLE",
+                        "SLV",
+                        "SMR",
+                        "SOM",
+                        "SRB",
+                        "SSD",
+                        "STP",
+                        "SUR",
+                        "SVK",
+                        "SVN",
+                        "SWE",
+                        "SWZ",
+                        "SXM",
+                        "SYC",
+                        "SYR",
+                        "TCA",
+                        "TCD",
+                        "TGO",
+                        "THA",
+                        "TJK",
+                        "TKM",
+                        "TLS",
+                        "TON",
+                        "TTO",
+                        "TUN",
+                        "TUR",
+                        "TUV",
+                        "TZA",
+                        "UGA",
+                        "UKR",
+                        "URY",
+                        "USA",
+                        "UZB",
+                        "VCT",
+                        "VEN",
+                        "VGB",
+                        "VIR",
+                        "VNM",
+                        "VUT",
+                        "WSM",
+                        "XKX",
+                        "YEM",
+                        "ZAF",
+                        "ZMB",
+                        "ZWE"
+                      ]
+                    },
+                    "description": "World Bank economy codes, not regional aggregates. Data availability varies by indicator and year."
+                  },
+                  "fromYear": {
+                    "type": "integer",
+                    "minimum": 1960
+                  },
+                  "toYear": {
+                    "type": "integer",
+                    "minimum": 1960,
+                    "description": "Inclusive 1–5 completed calendar years. No future projections or silent use of another year."
+                  }
+                }
+              },
+              "spain_ine_hotel_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "metric",
+                  "areaIds",
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "enum": [
+                      "adr",
+                      "revpar"
+                    ]
+                  },
+                  "areaIds": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "national:00",
+                        "province:01",
+                        "province:02",
+                        "province:03",
+                        "province:04",
+                        "province:05",
+                        "province:06",
+                        "province:07",
+                        "province:08",
+                        "province:09",
+                        "province:10",
+                        "province:11",
+                        "province:12",
+                        "province:13",
+                        "province:14",
+                        "province:15",
+                        "province:16",
+                        "province:17",
+                        "province:18",
+                        "province:19",
+                        "province:20",
+                        "province:21",
+                        "province:22",
+                        "province:23",
+                        "province:24",
+                        "province:25",
+                        "province:26",
+                        "province:27",
+                        "province:28",
+                        "province:29",
+                        "province:30",
+                        "province:31",
+                        "province:32",
+                        "province:33",
+                        "province:34",
+                        "province:35",
+                        "province:36",
+                        "province:37",
+                        "province:38",
+                        "province:39",
+                        "province:40",
+                        "province:41",
+                        "province:42",
+                        "province:43",
+                        "province:44",
+                        "province:45",
+                        "province:46",
+                        "province:47",
+                        "province:48",
+                        "province:49",
+                        "province:50",
+                        "province:51",
+                        "province:52",
+                        "region:01",
+                        "region:02",
+                        "region:03",
+                        "region:04",
+                        "region:05",
+                        "region:06",
+                        "region:07",
+                        "region:08",
+                        "region:09",
+                        "region:10",
+                        "region:11",
+                        "region:12",
+                        "region:13",
+                        "region:14",
+                        "region:15",
+                        "region:16",
+                        "region:17",
+                        "region:18",
+                        "region:19"
+                      ]
+                    },
+                    "description": "Exact INE scope IDs: national:00, region:01–19, province:01–52. All selected areas must use the same scope level. Provincial values are not city-level rates."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "Inclusive 1–13 completed calendar months from January 2010; availability depends on publication."
+                  }
+                }
+              },
+              "bls_price_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "metrics",
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "metrics": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "gasoline_regular",
+                        "gasoline_midgrade",
+                        "gasoline_premium",
+                        "diesel",
+                        "electricity",
+                        "utility_gas",
+                        "white_bread",
+                        "large_eggs"
+                      ]
+                    }
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "Inclusive 1–13 completed months since 1980. U.S. city average only."
+                  }
+                }
+              },
+              "france_fuel_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "postalCode",
+                  "fuel"
+                ],
+                "properties": {
+                  "postalCode": {
+                    "type": "string",
+                    "pattern": "^[0-9]{5}$",
+                    "description": "Exact five-digit French postal code; no radius or neighboring postcode expansion."
+                  },
+                  "fuel": {
+                    "type": "string",
+                    "enum": [
+                      "diesel",
+                      "e10",
+                      "sp95",
+                      "sp98",
+                      "e85",
+                      "lpg"
+                    ]
+                  }
+                }
+              },
+              "argentina_series_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "metrics",
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "metrics": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "consumer_prices",
+                        "housing_utilities",
+                        "transport",
+                        "hotels_restaurants",
+                        "ripte",
+                        "minimum_wage",
+                        "adr_ars_national",
+                        "adr_ars_buenos_aires",
+                        "adr_ars_caba",
+                        "adr_ars_cordoba",
+                        "adr_ars_cuyo",
+                        "adr_ars_litoral",
+                        "adr_ars_norte",
+                        "adr_ars_patagonia",
+                        "adr_usd_national"
+                      ]
+                    },
+                    "description": "One to eight approved series. ADR series use the specific region and currency in the name; no currency conversion."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "Inclusive 1–13 completed months from January 2017. Historical hotel ADR availability is limited to periods actually published."
+                  }
+                }
+              },
+              "mexico_sniiv_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "metric",
+                  "stateCode",
+                  "fromYear",
+                  "toYear"
+                ],
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "enum": [
+                      "financing",
+                      "registration",
+                      "production"
+                    ]
+                  },
+                  "stateCode": {
+                    "type": "string",
+                    "enum": [
+                      "00",
+                      "01",
+                      "02",
+                      "03",
+                      "04",
+                      "05",
+                      "06",
+                      "07",
+                      "08",
+                      "09",
+                      "10",
+                      "11",
+                      "12",
+                      "13",
+                      "14",
+                      "15",
+                      "16",
+                      "17",
+                      "18",
+                      "19",
+                      "20",
+                      "21",
+                      "22",
+                      "23",
+                      "24",
+                      "25",
+                      "26",
+                      "27",
+                      "28",
+                      "29",
+                      "30",
+                      "31",
+                      "32"
+                    ],
+                    "description": "INEGI two-digit state code. 00 requests the breakdown of all 32 federal entities, not a national total."
+                  },
+                  "fromYear": {
+                    "type": "integer",
+                    "minimum": 2013
+                  },
+                  "toYear": {
+                    "type": "integer",
+                    "minimum": 2013,
+                    "description": "Explicit completed calendar years, maximum three years; latest publication may be revised."
+                  }
+                }
+              },
+              "australia_cpi_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "metrics",
+                  "areas",
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "metrics": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 7,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "consumer_prices",
+                        "rent",
+                        "new_dwelling",
+                        "motor_vehicles",
+                        "automotive_fuel",
+                        "domestic_holiday",
+                        "international_holiday"
+                      ]
+                    }
+                  },
+                  "areas": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "Australia",
+                        "Sydney",
+                        "Melbourne",
+                        "Brisbane",
+                        "Adelaide",
+                        "Perth",
+                        "Hobart",
+                        "Darwin",
+                        "Canberra"
+                      ]
+                    },
+                    "description": "Australia is the weighted capital-city aggregate; the other areas are capital cities, not states."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "Completed months since September 2025, inclusive max 13; metrics × areas must not exceed 12."
+                  }
+                }
+              },
+              "singapore_hdb_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "towns",
+                  "flatType",
+                  "months"
+                ],
+                "properties": {
+                  "towns": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "ANG MO KIO",
+                        "BEDOK",
+                        "BISHAN",
+                        "BUKIT BATOK",
+                        "BUKIT MERAH",
+                        "BUKIT PANJANG",
+                        "BUKIT TIMAH",
+                        "CENTRAL AREA",
+                        "CHOA CHU KANG",
+                        "CLEMENTI",
+                        "GEYLANG",
+                        "HOUGANG",
+                        "JURONG EAST",
+                        "JURONG WEST",
+                        "KALLANG/WHAMPOA",
+                        "MARINE PARADE",
+                        "PASIR RIS",
+                        "PUNGGOL",
+                        "QUEENSTOWN",
+                        "SEMBAWANG",
+                        "SENGKANG",
+                        "SERANGOON",
+                        "TAMPINES",
+                        "TOA PAYOH",
+                        "WOODLANDS",
+                        "YISHUN"
+                      ]
+                    }
+                  },
+                  "flatType": {
+                    "type": "string",
+                    "enum": [
+                      "1 ROOM",
+                      "2 ROOM",
+                      "3 ROOM",
+                      "4 ROOM",
+                      "5 ROOM",
+                      "EXECUTIVE",
+                      "MULTI-GENERATION"
+                    ],
+                    "description": "Official HDB flat category; room count includes living space, not bedroom count."
+                  },
+                  "months": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                    },
+                    "description": "One or two completed registration months, January 2017 onward."
+                  }
+                }
+              },
+              "uk_hpi_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "regions",
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "regions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "description": "1–5 supported UK regions/local areas; Northern Ireland not covered by this monthly adapter."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "Inclusive 1–13 months, January 1995 or later; absent months stay missing."
+                  }
+                }
+              },
+              "canada_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "metric",
+                  "areas",
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "enum": [
+                      "new_housing_total",
+                      "new_housing_house",
+                      "new_housing_land",
+                      "consumer_prices",
+                      "rent",
+                      "passenger_vehicles",
+                      "gasoline",
+                      "air_transport",
+                      "traveller_accommodation"
+                    ]
+                  },
+                  "areas": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "description": "Exact Statistics Canada geography name or unambiguous short city name for the selected metric; see source coverage."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "Inclusive interval, max 13 months, starting December 2016 or later."
+                  }
+                }
+              },
+              "brazil_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "metric",
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "enum": [
+                      "inflation",
+                      "housing_collateral_index",
+                      "housing_credit",
+                      "vehicle_credit"
+                    ]
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "Inclusive monthly interval, up to 13 months; Brazil only."
+                  }
+                }
+              },
+              "ecb_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "baseCurrency",
+                  "quoteCurrencies",
+                  "date"
+                ],
+                "properties": {
+                  "baseCurrency": {
+                    "type": "string",
+                    "enum": [
+                      "AUD",
+                      "BRL",
+                      "CAD",
+                      "CHF",
+                      "CNY",
+                      "CZK",
+                      "DKK",
+                      "EUR",
+                      "GBP",
+                      "HKD",
+                      "HUF",
+                      "IDR",
+                      "ILS",
+                      "INR",
+                      "ISK",
+                      "JPY",
+                      "KRW",
+                      "MXN",
+                      "MYR",
+                      "NOK",
+                      "NZD",
+                      "PHP",
+                      "PLN",
+                      "RON",
+                      "SEK",
+                      "SGD",
+                      "THB",
+                      "TRY",
+                      "USD",
+                      "ZAR"
+                    ]
+                  },
+                  "quoteCurrencies": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "AUD",
+                        "BRL",
+                        "CAD",
+                        "CHF",
+                        "CNY",
+                        "CZK",
+                        "DKK",
+                        "EUR",
+                        "GBP",
+                        "HKD",
+                        "HUF",
+                        "IDR",
+                        "ILS",
+                        "INR",
+                        "ISK",
+                        "JPY",
+                        "KRW",
+                        "MXN",
+                        "MYR",
+                        "NOK",
+                        "NZD",
+                        "PHP",
+                        "PLN",
+                        "RON",
+                        "SEK",
+                        "SGD",
+                        "THB",
+                        "TRY",
+                        "USD",
+                        "ZAR"
+                      ]
+                    }
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "description": "Exact publication day, no silent use of a previous day."
+                  }
+                }
+              },
+              "eurostat_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "metric",
+                  "countryCodes",
+                  "period"
+                ],
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "enum": [
+                      "hotel_room_occupancy",
+                      "hotel_bedplace_occupancy",
+                      "hotel_guest_nights",
+                      "hotel_nonresident_nights",
+                      "household_electricity_price",
+                      "household_gas_price",
+                      "household_price_level",
+                      "food_price_level",
+                      "housing_utilities_price_level",
+                      "energy_price_level",
+                      "vehicle_price_level",
+                      "fuel_price_level",
+                      "passenger_transport_price_level",
+                      "restaurant_accommodation_price_level",
+                      "house_price_growth",
+                      "rent_growth",
+                      "consumer_inflation"
+                    ]
+                  },
+                  "countryCodes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "description": "Country/economy codes (ISO-style, XK for Kosovo), according to metric-specific Eurostat coverage."
+                  },
+                  "period": {
+                    "type": "string",
+                    "maxLength": 7,
+                    "description": "YYYY for annual comparative price levels (2022 onward), YYYY-Q1 to YYYY-Q4 for house price growth, YYYY-MM for HICP, YYYY-S1 or YYYY-S2 (2007 onward) for household energy prices, or latest for the dataset period returned."
+                  }
+                }
+              },
+              "county_context": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "counties"
+                ],
+                "properties": {
+                  "counties": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 4,
+                      "maxLength": 160,
+                      "description": "Five-digit county FIPS, or exact Census county/equivalent name followed by full state name or USPS abbreviation."
+                    }
+                  }
+                }
+              },
+              "housing_budget": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "currency",
+                  "bedrooms",
+                  "locations"
+                ],
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "const": "USD"
+                  },
+                  "bedrooms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4,
+                    "description": "0 is a studio. The reference covers 0–4 bedrooms; larger homes are not extrapolated."
+                  },
+                  "budget": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 10000000,
+                    "multipleOf": 0.01
+                  },
+                  "locations": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "label",
+                        "zip",
+                        "rentSource"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 50,
+                          "pattern": "^[A-Za-z0-9_-]+$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "zip": {
+                          "type": "string",
+                          "pattern": "^[0-9]{5}$"
+                        },
+                        "area": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "minLength": 1,
+                          "maxLength": 160,
+                          "description": "Exact area from housingReference candidates when a ZIP spans multiple HUD areas."
+                        },
+                        "rentSource": {
+                          "type": "string",
+                          "enum": [
+                            "hud",
+                            "provided"
+                          ]
+                        },
+                        "monthlyRent": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 10000000,
+                          "multipleOf": 0.01
+                        },
+                        "utilitiesIncluded": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ],
+                          "description": "For provided rent: whether all major utilities are included. HUD gross rent already includes them."
+                        },
+                        "monthlyUtilities": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 10000000,
+                          "multipleOf": 0.01
+                        },
+                        "otherMonthlyCosts": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 10000000,
+                          "multipleOf": 0.01
+                        },
+                        "commute": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "oneWayMiles",
+                                "daysPerMonth",
+                                "costPerMile"
+                              ],
+                              "properties": {
+                                "oneWayMiles": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 500
+                                },
+                                "daysPerMonth": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 31
+                                },
+                                "costPerMile": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 10
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
                   }
                 }
               }
             }
           }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_vehicle_costs",
-      "description": "Compare vehicle purchase and energy costs in USD, explicit annual miles and ownership horizon. Includes energy-price sensitivity and payback with matching known cost coverage. Unknown costs stay unknown. No implicit MPG/MPGe conversion or full-ownership-cost claim.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "currency",
-          "annualMiles",
-          "years",
-          "vehicles"
-        ],
-        "properties": {
-          "currency": {
-            "type": "string",
-            "const": "USD"
-          },
-          "annualMiles": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 200000
-          },
-          "years": {
-            "type": "number",
-            "exclusiveMinimum": 0,
-            "maximum": 20
-          },
-          "vehicles": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 5,
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "id",
-                "label",
-                "energy"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 50,
-                  "pattern": "^[A-Za-z0-9_-]+$"
-                },
-                "label": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
-                },
-                "purchasePrice": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
-                  "minimum": 0,
-                  "maximum": 10000000
-                },
-                "annualInsurance": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
-                  "minimum": 0,
-                  "maximum": 10000000
-                },
-                "annualMaintenance": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
-                  "minimum": 0,
-                  "maximum": 10000000
-                },
-                "annualRegistration": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
-                  "minimum": 0,
-                  "maximum": 10000000
-                },
-                "oneTimeFees": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
-                  "minimum": 0,
-                  "maximum": 10000000
-                },
-                "resaleValue": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
-                  "minimum": 0,
-                  "maximum": 10000000
-                },
-                "energy": {
-                  "oneOf": [
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "type",
-                        "mpg",
-                        "pricePerGallon"
-                      ],
-                      "properties": {
-                        "type": {
-                          "const": "liquid_fuel"
-                        },
-                        "mpg": {
-                          "type": "number",
-                          "minimum": 0.1,
-                          "maximum": 300
-                        },
-                        "pricePerGallon": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 100
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "type",
-                        "kwhPer100Miles",
-                        "pricePerKwh"
-                      ],
-                      "properties": {
-                        "type": {
-                          "const": "electric"
-                        },
-                        "kwhPer100Miles": {
-                          "type": "number",
-                          "minimum": 0.1,
-                          "maximum": 300
-                        },
-                        "pricePerKwh": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 10
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "type"
-                      ],
-                      "properties": {
-                        "type": {
-                          "const": "plug_in_hybrid"
-                        }
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "type"
-                      ],
-                      "properties": {
-                        "type": {
-                          "const": "unsupported"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_vehicle_efficiency",
-      "description": "Look up official FuelEconomy.gov vehicle configurations and consumption, with explicitly dated local archive fallback when the live service is unavailable. Follow years, makes, models, options, then exact vehicleId. Check source freshness and powertrain units; not inventory or condition.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "action"
-        ],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "years",
-              "makes",
-              "models",
-              "options",
-              "vehicle"
-            ]
-          },
-          "year": {
-            "type": "integer",
-            "minimum": 1984,
-            "maximum": 2100
-          },
-          "make": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 100
-          },
-          "model": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 100
-          },
-          "vehicleId": {
-            "type": "string",
-            "pattern": "^[1-9][0-9]{0,6}$"
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "rightseek_vehicle_efficiency_archive",
-      "description": "Read the bundled July 2, 2026 archival copy of 49,995 EPA/DOE vehicle configurations, model years 1984–2027 (2027 partial). Follow years, makes, models, options, then exact vehicleId. No provider calls; mirror checksum verified, not current official download or current specifications.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "action"
-        ],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "years",
-              "makes",
-              "models",
-              "options",
-              "vehicle"
-            ]
-          },
-          "year": {
-            "type": "integer",
-            "minimum": 1984,
-            "maximum": 2100
-          },
-          "make": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 100
-          },
-          "model": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 100
-          },
-          "vehicleId": {
-            "type": "string",
-            "pattern": "^[1-9][0-9]{0,6}$"
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_vehicle_safety",
-      "description": "Read NHTSA model recall campaigns or NCAP variants and exact variant ratings. A model campaign is not the unrepaired status of a VIN. No results or unrated values never establish safety; no composite risk score. Check source freshness.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "recalls",
-              "variants",
-              "rating"
-            ]
-          },
-          "year": {
-            "type": "integer",
-            "minimum": 1900,
-            "maximum": 2100
-          },
-          "make": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 60
-          },
-          "model": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 100
-          },
-          "vehicleId": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1000000000
-          }
         },
         "required": [
-          "action"
+          "question",
+          "requestId",
+          "confirmUse"
         ],
-        "oneOf": [
-          {
-            "properties": {
-              "action": {
-                "enum": [
-                  "recalls",
-                  "variants"
-                ]
-              }
-            },
-            "required": [
-              "year",
-              "make",
-              "model"
-            ],
-            "not": {
-              "required": [
-                "vehicleId"
-              ]
-            }
-          },
-          {
-            "properties": {
-              "action": {
-                "const": "rating"
-              }
-            },
-            "required": [
-              "vehicleId"
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "year"
-                  ]
-                },
-                {
-                  "required": [
-                    "make"
-                  ]
-                },
-                {
-                  "required": [
-                    "model"
-                  ]
-                }
-              ]
-            }
-          }
-        ]
+        "additionalProperties": false
       },
       "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
+        "readOnlyHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": true
-      }
-    },
-    {
-      "name": "rightseek_housing_reference",
-      "description": "Read the existing HUD FY2027 Small Area Fair Market Rent reference by US ZIP and 0–4 bedrooms. Gross rent includes major utilities. Return all areas for ambiguous ZIPs. This is a dated benchmark, not a current listing, appraisal, voucher decision or market median.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "zip",
-          "bedrooms"
-        ],
-        "properties": {
-          "zip": {
-            "type": "string",
-            "pattern": "^[0-9]{5}$"
-          },
-          "bedrooms": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 4,
-            "description": "0 is a studio. The reference covers 0–4 bedrooms; larger homes are not extrapolated."
-          }
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://rightseek/intelligence-v1.html"
         }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_housing_trends",
-      "description": "Compare FHFA 2026 Q3 state/DC historical purchase-only, seasonally adjusted, nominal house price index changes over a shared quarter, year, five years or since 1991. Fixed official snapshot, no live price, rent, appraisal or forecast; no provider call.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "stateCodes"
-        ],
-        "properties": {
-          "stateCodes": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 10,
-            "uniqueItems": true,
-            "items": {
-              "type": "string",
-              "pattern": "^[A-Z]{2}$"
-            }
-          },
-          "horizon": {
-            "type": "string",
-            "enum": [
-              "oneQuarter",
-              "oneYear",
-              "fiveYears",
-              "since1991"
-            ],
-            "default": "oneYear"
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_metro_trends",
-      "description": "Search exact FHFA metropolitan area/division names, then compare historical nominal purchase-only seasonally adjusted HPI changes for the 100 largest MSAs/MSADs in the 2026 Q3 official report. Fixed vintage, no asking price, rent, valuation, forecast or provider call.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "action"
-        ],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "search",
-              "compare"
-            ]
-          },
-          "query": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 100
-          },
-          "metroNames": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 10,
-            "uniqueItems": true,
-            "items": {
-              "type": "string",
-              "maxLength": 150
-            }
-          },
-          "horizon": {
-            "type": "string",
-            "enum": [
-              "oneQuarter",
-              "oneYear",
-              "fiveYears",
-              "since1991"
-            ],
-            "default": "oneYear"
-          }
-        },
-        "oneOf": [
-          {
-            "required": [
-              "query"
-            ],
-            "properties": {
-              "action": {
-                "const": "search"
-              }
-            },
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "metroNames"
-                  ]
-                },
-                {
-                  "required": [
-                    "horizon"
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "required": [
-              "metroNames"
-            ],
-            "properties": {
-              "action": {
-                "const": "compare"
-              }
-            },
-            "not": {
-              "required": [
-                "query"
-              ]
-            }
-          }
-        ]
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "rightseek_housing_budget",
-      "description": "Compare monthly housing scenarios from caller rent or HUD FY2027 gross-rent references, explicitly supplied utilities, commuting and other costs. Preserve missing expenses. No location eligibility or property valuation decision. USD only.",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "currency",
-          "bedrooms",
-          "locations"
-        ],
-        "properties": {
-          "currency": {
-            "type": "string",
-            "const": "USD"
-          },
-          "bedrooms": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 4,
-            "description": "0 is a studio. The reference covers 0–4 bedrooms; larger homes are not extrapolated."
-          },
-          "budget": {
-            "type": [
-              "number",
-              "null"
-            ],
-            "minimum": 0,
-            "maximum": 10000000,
-            "multipleOf": 0.01
-          },
-          "locations": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 5,
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "id",
-                "label",
-                "zip",
-                "rentSource"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 50,
-                  "pattern": "^[A-Za-z0-9_-]+$"
-                },
-                "label": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
-                },
-                "zip": {
-                  "type": "string",
-                  "pattern": "^[0-9]{5}$"
-                },
-                "area": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "minLength": 1,
-                  "maxLength": 160,
-                  "description": "Exact area from housingReference candidates when a ZIP spans multiple HUD areas."
-                },
-                "rentSource": {
-                  "type": "string",
-                  "enum": [
-                    "hud",
-                    "provided"
-                  ]
-                },
-                "monthlyRent": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
-                  "minimum": 0,
-                  "maximum": 10000000,
-                  "multipleOf": 0.01
-                },
-                "utilitiesIncluded": {
-                  "type": [
-                    "boolean",
-                    "null"
-                  ],
-                  "description": "For provided rent: whether all major utilities are included. HUD gross rent already includes them."
-                },
-                "monthlyUtilities": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
-                  "minimum": 0,
-                  "maximum": 10000000,
-                  "multipleOf": 0.01
-                },
-                "otherMonthlyCosts": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
-                  "minimum": 0,
-                  "maximum": 10000000,
-                  "multipleOf": 0.01
-                },
-                "commute": {
-                  "anyOf": [
-                    {
-                      "type": "null"
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "oneWayMiles",
-                        "daysPerMonth",
-                        "costPerMile"
-                      ],
-                      "properties": {
-                        "oneWayMiles": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 500
-                        },
-                        "daysPerMonth": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 31
-                        },
-                        "costPerMile": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 10
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
       }
     }
   ],
-  "version": "1.3.0"
+  "version": "2.0.0"
 }
