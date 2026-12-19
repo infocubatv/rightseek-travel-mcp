@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "site.rightseek/intelligence",
   "title": "RightSeek Intelligence",
-  "description": "Compare costs, bundles, vehicle efficiency and dated housing and transport references.",
-  "version": "1.0.0",
+  "description": "Compatibility endpoint for RightSeek free travel search and prepaid analysis.",
+  "version": "2.0.0",
   "websiteUrl": "https://rightseek.site/intelligence",
   "repository": {
     "url": "https://github.com/infocubatv/rightseek-travel-mcp",

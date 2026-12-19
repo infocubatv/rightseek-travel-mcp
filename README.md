@@ -1,59 +1,42 @@
-# RightSeek · Travel and decision intelligence
+# RightSeek — Travel and decision intelligence
 
-RightSeek helps people compare travel, homes, rentals and vehicles, and evaluate complete costs. On the [website](https://rightseek.site/) travel searches and all offer details are free. Travelers book and pay with the travel provider. RightSeek does not reserve travel or collect travel payment.
+RightSeek helps people compare travel, housing and vehicles. Search for flights, hotels and cruises and open available offer details for free. Travel reservations and payments take place directly with the supplier. Optional prepaid Intelligence is a separate analysis service.
 
-[English: Free offer details and previous purchases](https://rightseek.site/access-and-refunds) · [Español: Acceso gratuito y compras anteriores](https://rightseek.site/es/desbloqueo-y-reembolsos)
+[RightSeek](https://rightseek.site/) · [Intelligence workspace](https://rightseek.site/intelligence) · [Free access and payment help](https://rightseek.site/access-and-refunds) · [Ayuda en español](https://rightseek.site/es/desbloqueo-y-reembolsos)
 
-## Connect to RightSeek Travel
+## Connect to RightSeek
 
-Use **https://rightseek.site/api/travel-mcp** with Streamable HTTP. This public endpoint requires no API key. Version 1.3.0 exposes 18 tools through one connection, verified on December 15, 2026. Source availability and quotas apply. External directories may show an earlier version.
+Canonical remote Streamable HTTP endpoint: **https://rightseek.site/api/travel-mcp**.
 
-Existing clients can continue using the dedicated endpoints for travel insights, coverage and intelligence. Only the unified endpoint is needed for a new installation.
+The published endpoint was verified on December 19, 2026 as **2.0.0**, exposing two tools. This repository documents that live release; external directories and the official registry may still show an earlier version. Listing is not approval by a client or evidence of authenticated execution.
 
-## Travel tools
-
-- `rightseek_check_coverage`: check a purchase market and category. Include the actual dates, party and route/destination to assess eligibility; coverage is not confirmation of inventory.
-- `rightseek_search_travel`: search connected sources and return approximate price bands by currency. Results can include temporary preview links.
-- `rightseek_research_travel_prices` returns price bands without individual preview links.
-
-Travel searches can consume provider quota and save an anonymous search record. Include the purchase country explicitly, and each child’s age when traveling with children. Flight passenger counts include children; hotel and cruise guest counts are adults, with children supplied separately. Never substitute adult rates for missing family quotes. Links and prices can expire. Check the final price, charges, terms and availability with the seller.
-
-## RightSeek Intelligence
-
-The same connector includes 15 tools for comparing costs and reading dated references. Use [the interactive workspace](https://rightseek.site/intelligence) or the [live REST catalog with input schemas](https://rightseek.site/api/intelligence). Discover the actual installed tools through MCP `tools/list`; the deployed catalog is authoritative.
-
-| Tool | Purpose |
+| Tool | Purpose and access |
 | --- | --- |
-| `rightseek_compare_options` | Complete or incomplete costs, budgets, refundable cash and time tradeoffs |
-| `rightseek_optimize_bundles` | Bounded compatible combinations of supplied options |
-| `rightseek_market_sample` | Descriptive comparisons of caller-supplied historical prices |
-| `rightseek_compare_offer_identity` | Compare declared asset identities and economic terms |
-| `rightseek_transport_reference` | Dated EIA fuel averages and BTS airport-origin fare means |
-| `rightseek_flight_route_history` | Dated US route performance by direction and carrier |
-| `rightseek_flight_punctuality` | Historical US airport and carrier performance |
-| `rightseek_vehicle_costs` | Purchase and energy-cost scenarios |
-| `rightseek_vehicle_efficiency` | Official vehicle efficiency lookup, dated archive fallback |
-| `rightseek_vehicle_efficiency_archive` | Bundled EPA/DOE vehicle configuration snapshot |
-| `rightseek_vehicle_safety` | Model recall campaigns and exact NCAP variants |
-| `rightseek_housing_reference` | HUD ZIP-level gross-rent benchmarks |
-| `rightseek_housing_trends` | Historical state/DC FHFA house-price indices |
-| `rightseek_metro_trends` | Historical FHFA metropolitan indices |
-| `rightseek_housing_budget` | Monthly housing-cost scenarios |
+| `rightseek_search` | Free flight, hotel and cruise search; up to three matches and ten searches per UTC day. No payment or booking. |
+| `rightseek_intelligence` | Analysis using supported calculations and historical references. An authorized private bearer credential, explicit consent and a unique request UUID are required. One prepaid credit is used on a successful analysis. |
 
-These fifteen tools were observed in the published catalog on December 15, 2026. Check the live catalog for changes. Arithmetic uses caller-supplied assumptions and cannot verify a quote, predict prices or certify a bargain. Historical datasets are not current inventory. Some official reference tools may fetch public data; others operate locally. Check each result's source, date and execution metadata. No analysis payment or booking occurs.
+Supply the purchase country, dates, party and children's ages when relevant. Include infants and seating requirements. Hotel and cruise guest counts are adults, with children supplied separately. Do not substitute adult prices for missing family quotes. Coverage is eligibility, not inventory. Prices and temporary previews can expire; confirm the total, charges and availability with the provider.
+
+### Separate travel-price research
+
+The dedicated endpoint **https://rightseek.site/api/travel-prices-mcp** exposes `rightseek_check_coverage`, `rightseek_search_travel` and `rightseek_research_travel_prices`. Use price research without preview links when only rounded price ranges are needed. The registered price-research endpoint and other existing compatibility aliases are not new installations of a separate paid product.
+
+### Intelligence
+
+Supported analysis includes saved-option cost comparisons, historical flight punctuality and fares, housing benchmarks and trends, vehicle efficiency and other dated factual references. The live input schema is authoritative; not every question has supported data. A historical reference is not current inventory, appraisal or a forecast.
+
+The signed-in web workspace offers **100 monthly credits for USD 9.99** (monthly renewal; cancel future renewals through Stripe) or **100 credits for a one-time USD 10 purchase**. The agent credit flow is separate: use [agent credit setup](https://rightseek.site/agent-payments.txt) for authorization and explicitly approved one-time purchases. Do not send bearer credentials in URLs or tool arguments. Use a new requestId for each inquiry and reuse it only to retry the identical request. No analysis credit is consumed for an incomplete result.
 
 ## Connect using a compatible MCP client
 
-Use the remote HTTP URLs above in an MCP-capable client. For example, a Codex-style configuration can contain:
+For example, a Codex-style configuration can contain:
 
 ```toml
 [mcp_servers.rightseek_travel]
 url = "https://rightseek.site/api/travel-mcp"
 ```
 
-For a client that accepts remote HTTP `mcpServers` JSON, see [the standalone connection examples](connections.json). These examples are not a claim that every client supports remote MCP, or that RightSeek is approved in every client's app directory.
-
-Discover the current tools without executing supplier searches:
+See [connection examples](connections.json). These examples are not proof of compatibility or approval in every directory. Discover current tools without starting any searches or analysis:
 
 ```sh
 curl -sS https://rightseek.site/api/travel-mcp \
@@ -64,10 +47,10 @@ curl -sS https://rightseek.site/api/travel-mcp \
 
 ## Privacy and boundaries
 
-Do not supply credentials, payment information or unnecessary personal information. Public travel research is not a booking service, and public analytical tools are not private commercial listing feeds. The private agent distribution service is separate, credential-scoped and has billing disabled. The public documentation does not grant source data redistribution rights or access to private code.
+Do not include payment information, passwords, or unnecessary personal data in a question. The public service does not make travel bookings. The separate private commercial agent distribution service is credential-scoped, requires source permissions, and has billing disabled. Public documentation does not grant redistribution rights. The historical price-research plugin manifest is maintained separately from this unified MCP release and is not proof of an approved ChatGPT app.
 
-[RightSeek](https://rightseek.site/) · [Privacy](https://rightseek.site/privacy) · [Travel research privacy](https://rightseek.site/travel-research-privacy) · [Terms](https://rightseek.site/terms) · [Support](https://rightseek.site/help)
+[AI assistant integrations](https://rightseek.site/for-agents) · [Integraciones de IA en español](https://rightseek.site/es/for-agents) · [Privacy](https://rightseek.site/privacy) · [Travel research privacy](https://rightseek.site/travel-research-privacy) · [Terms](https://rightseek.site/terms) · [Support](https://rightseek.site/help)
 
 ## Traveler worksheet
 
-- [Cruise quote comparison worksheet](community/cruise-quote-comparison-worksheet.md): a copyable table for comparing two offers on the same sailing.
+- [Cruise quote comparison worksheet](community/cruise-quote-comparison-worksheet.md): compare two offers for the same sailing.
