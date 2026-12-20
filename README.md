@@ -6,7 +6,7 @@ RightSeek helps people compare travel, housing and vehicles. Search for flights,
 
 ## Find the right analysis · Encuentra el análisis adecuado
 
-[Category names in 121 locales](https://rightseek.site/rightseek-categories.json) · [Languages](https://rightseek.site/languages)
+[Browse categories in 121 locales](languages.md) · [Machine-readable category names](https://rightseek.site/rightseek-categories.json) · [Languages](https://rightseek.site/languages)
 
 | English | Español |
 | --- | --- |

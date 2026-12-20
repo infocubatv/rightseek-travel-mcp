@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "site.rightseek/travel",
-  "title": "RightSeek Travel",
-  "description": "Find flights, hotels and cruises. Paid analysis compares travel, housing and vehicle costs.",
-  "version": "2.0.1",
+  "title": "RightSeek — Flights, hotels, cruises, housing and vehicles | Free travel search, paid analysis",
+  "description": "Busca vuelos, hoteles y cruceros gratis. Análisis de pago de viajes, viviendas y vehículos.",
+  "version": "2.0.2",
   "websiteUrl": "https://rightseek.site",
   "repository": {
     "url": "https://github.com/infocubatv/rightseek-travel-mcp",
