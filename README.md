@@ -4,6 +4,20 @@ RightSeek helps people compare travel, housing and vehicles. Search for flights,
 
 [RightSeek](https://rightseek.site/) · [Intelligence workspace](https://rightseek.site/intelligence) · [Free access and payment help](https://rightseek.site/access-and-refunds) · [Ayuda en español](https://rightseek.site/es/desbloqueo-y-reembolsos)
 
+## Find the right analysis · Encuentra el análisis adecuado
+
+[Category names in 121 locales](https://rightseek.site/rightseek-categories.json) · [Languages](https://rightseek.site/languages)
+
+| English | Español |
+| --- | --- |
+| Compare flight prices including baggage | Comparar precios de vuelos con equipaje |
+| Compare hotel totals including taxes | Comparar el coste total de hoteles con impuestos |
+| Compare family cruise fares for the same cabin and ages | Comparar cruceros familiares con el mismo camarote y edades |
+| Compare housing costs and US rent by ZIP code | Comparar viviendas y alquileres por código postal en EE. UU. |
+| Compare vehicle purchase and running costs | Comparar costes de compra y uso de vehículos |
+
+Use rightseek_search for free travel searches. Use rightseek_intelligence for authorized paid comparisons of supplied quotes. Historical data varies by market. Language support does not guarantee inventory.
+
 ## Connect to RightSeek
 
 Canonical remote Streamable HTTP endpoint: **https://rightseek.site/api/travel-mcp**.

@@ -2,7 +2,7 @@
   "author": "infocubatv",
   "authorUrl": "https://github.com/infocubatv",
   "cloudEndpoint": "https://rightseek.site/api/travel-mcp",
-  "description": "Free travel search and prepaid decision analysis using verified data and calculations.",
+  "description": "Find flights, hotels and cruises. Paid analysis compares travel, housing and vehicle costs.",
   "homepage": "https://rightseek.site/",
   "identifier": "infocubatv-rightseek-travel-mcp",
   "name": "RightSeek Travel",
