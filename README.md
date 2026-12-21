@@ -1,4 +1,11 @@
-# RightSeek — Travel and decision intelligence
+# RightSeek MCP — compare flights, hotels, family cruises, housing and vehicles
+
+**Remote MCP endpoint** · `https://rightseek.site/api/travel-mcp` (Streamable HTTP). Free travel search with `rightseek_search`. For authorized prepaid comparisons use `rightseek_intelligence`.
+
+**Español** · Busca vuelos, hoteles y cruceros gratis. Compara gastos de viaje, alquileres por código postal y costes de vehículos con análisis de pago.
+
+[Worked examples](comparisons.md) · [Ejemplos en español](https://rightseek.site/es/for-agents) · [121 locales](languages.md)
+
 
 RightSeek helps people compare travel, housing and vehicles. Search for flights, hotels and cruises and open available offer details for free. Travel reservations and payments take place directly with the supplier. Optional prepaid Intelligence is a separate analysis service.
 
@@ -30,6 +37,10 @@ The published endpoint was verified on December 19, 2026 as **2.0.0**, exposing 
 | `rightseek_intelligence` | Analysis using supported calculations and historical references. An authorized private bearer credential, explicit consent and a unique request UUID are required. One prepaid credit is used on a successful analysis. |
 
 Supply the purchase country, dates, party and children's ages when relevant. Include infants and seating requirements. Hotel and cruise guest counts are adults, with children supplied separately. Do not substitute adult prices for missing family quotes. Coverage is eligibility, not inventory. Prices and temporary previews can expire; confirm the total, charges and availability with the provider.
+
+### Which connection should I use?
+
+Use `/api/travel-mcp` for the two-tool public contract across all five categories. The repository’s `mcp.json` uses `/api/travel-insights-mcp`, a compatibility endpoint that also lists three travel research tools. Listing an analysis tool does not authorize spending.
 
 ### Separate travel-price research
 
