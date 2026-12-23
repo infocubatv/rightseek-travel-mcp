@@ -25,6 +25,15 @@ RightSeek helps people compare travel, housing and vehicles. Search for flights,
 
 Use rightseek_search for free travel searches. Use rightseek_intelligence for authorized paid comparisons of supplied quotes. Historical data varies by market. Language support does not guarantee inventory.
 
+## Compare housing and vehicle costs / Compara costos de vivienda y vehículos
+
+Visit [housing and vehicle cost examples](https://rightseek.site/market?utm_source=github#market-cost-guide) or [ejemplos en español](https://rightseek.site/market?lang=es&utm_source=github#market-cost-guide). These are public educational examples, not live inventory or guaranteed savings.
+
+- Compare rent, utilities and commuting for the same month. Keep deposits and moving expenses separate. A HUD benchmark is not a rental offer.
+- Compare purchase and running costs for the same annual mileage, fuel price and vehicle specifications. Insurance, financing, taxes and maintenance must be considered separately.
+
+The [area comparison](https://rightseek.site/market?tab=move&utm_source=github) and [vehicle section](https://rightseek.site/market?tab=car&utm_source=github) are existing website tools. Optional prepaid analysis is separate; never spend a credit without explicit consent.
+
 ## Connect to RightSeek
 
 Canonical remote Streamable HTTP endpoint: **https://rightseek.site/api/travel-mcp**.
